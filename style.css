@@ -2155,3 +2155,64 @@ footer .flicker-word { color: var(--a2); animation: word-flicker 5s infinite; }
     animation: none;
   }
 }
+
+/* ---------- 主页：犇墙入口 ---------- */
+.wall-preview {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 2.2rem;
+  align-items: center;
+  padding: 1.8rem 2rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+}
+
+.wp-notes { position: relative; height: 268px; }
+
+.wpn {
+  position: absolute;
+  width: 184px;
+  padding: 1rem .95rem;
+  font-size: .78rem;
+  line-height: 1.65;
+  color: #23232c;
+  background: #fdf3b8;
+  border-radius: 3px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .28);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.wpn span {
+  display: block;
+  margin-top: .65rem;
+  font-size: .62rem;
+  color: rgba(35, 35, 44, .55);
+}
+.wpn::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 52px;
+  height: 16px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(255, 255, 255, .5);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+}
+.wpn1 { left: 0; top: 16px; transform: rotate(-5deg); }
+.wpn2 { left: 130px; top: 78px; background: #ffd9e6; transform: rotate(4deg); }
+.wpn3 { left: 34px; top: 156px; background: #d6ecff; transform: rotate(-2deg); }
+.wpn:hover { transform: rotate(0deg) translateY(-4px); box-shadow: 0 16px 30px rgba(0, 0, 0, .34); z-index: 2; }
+
+.wp-info p { font-size: .84rem; line-height: 1.9; color: var(--dim); margin-bottom: 1rem; }
+.wp-info .gi-tags { margin-bottom: 1.1rem; }
+
+@media (max-width: 900px) {
+  .wall-preview { grid-template-columns: 1fr; gap: 1.4rem; padding: 1.4rem; }
+  .wp-notes { height: 240px; }
+  .wpn { width: 168px; }
+  .wpn1 { left: 0; }
+  .wpn2 { left: 28%; }
+  .wpn3 { left: 8%; top: 150px; }
+}

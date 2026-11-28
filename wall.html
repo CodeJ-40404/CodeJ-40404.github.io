@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="犇墙 — 贴满纸条的留言墙，支持 Markdown 与回复">
+  <title>CodeJ-40404 // WALL</title>
+  <script>
+    // 尽早应用已保存的主题，避免闪烁
+    try { document.documentElement.dataset.theme = localStorage.getItem('codej-theme') || 'cyber'; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <!-- Markdown 渲染 + 白名单净化（用户内容必须净化） -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="comment-filter.js" defer></script>
+  <style>
+    /* ---------- 犇墙页面 ---------- */
+    .wall-top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .85rem 1.4rem;
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .wall-back {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      font-size: .8rem;
+      letter-spacing: 1.5px;
+      color: var(--a1);
+      text-decoration: none;
+    }
+    .wall-back:hover { text-shadow: var(--glow-a1); }
+    .wall-top-right { display: flex; align-items: center; gap: .7rem; }
+
+    .wall-wrap { max-width: 1180px; margin: 0 auto; padding: 2.2rem 1.4rem 4rem; }
+
+    .wall-hero { text-align: center; margin-bottom: 1.6rem; }
+    .wall-hero h1 {
+      font-size: clamp(2rem, 6vw, 3.1rem);
+      letter-spacing: .16em;
+      color: var(--title);
+      text-shadow: var(--title-glow);
+    }
+    .wall-hero h1 span { color: var(--a2); }
+    .wall-hero p {
+      margin-top: .6rem;
+      font-size: .82rem;
+      letter-spacing: 1.5px;
+      color: var(--dim);
+    }
+
+    .wall-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .8rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.8rem;
+    }
+
+    .wall-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .55rem 1.2rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .8rem;
+      letter-spacing: 1.5px;
+      color: var(--text);
+      background: var(--panel2);
+      border: 1px solid var(--line2);
+      border-radius: calc(var(--radius) * .55);
+      transition: color .2s, border-color .2s, box-shadow .2s, transform .15s;
+    }
+    .wall-btn:hover { color: var(--a1); border-color: var(--a1); box-shadow: 0 0 12px var(--glow-a1); }
+    .wall-btn:active { transform: translateY(1px); }
+    .wall-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .wall-btn-main {
+      color: var(--btn1-color);
+      background: var(--btn1-bg);
+      border: none;
+      box-shadow: var(--btn1-shadow);
+    }
+    .wall-btn-main:hover { color: var(--btn1-color); box-shadow: var(--btn1-shadow-h); }
+
+    /* ---------- 墙面 ---------- */
+    .wall-board {
+      min-height: 46vh;
+      padding: 1.6rem 1.2rem;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255,255,255,.04), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(255,255,255,.03), transparent 45%),
+        var(--panel2);
+      border: 1px dashed var(--line2);
+      border-radius: var(--radius);
+    }
+
+    .wall-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+      gap: 1.4rem 1.2rem;
+      align-items: start;
+    }
+
+    .note {
+      --r: 0deg;
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 1rem .9rem 1.15rem;
+      text-align: left;
+      cursor: pointer;
+      color: #23232c;
+      background: var(--note-bg, #fdf3b8);
+      border: none;
+      border-radius: 3px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, .28), inset 0 -14px 24px rgba(0, 0, 0, .04);
+      font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      transform: rotate(var(--r));
+      transform-origin: 50% 0;
+      animation: noteSway var(--dur, 7s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      transition: box-shadow .2s, filter .2s;
+    }
+    .note:hover {
+      box-shadow: 0 12px 26px rgba(0, 0, 0, .38), inset 0 -14px 24px rgba(0, 0, 0, .04);
+      filter: brightness(1.03);
+      z-index: 3;
+    }
+    .note::before {
+      content: '';
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      width: 58px;
+      height: 18px;
+      transform: translateX(-50%) rotate(-2deg);
+      background: rgba(255, 255, 255, .55);
+      border-left: 1px dashed rgba(0, 0, 0, .12);
+      border-right: 1px dashed rgba(0, 0, 0, .12);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+    }
+    .note-author {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .4rem;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .5px;
+      color: #6b5320;
+      margin-bottom: .45rem;
+    }
+    .note-lock { font-size: .62rem; color: #9a6a12; }
+    .note-text {
+      font-size: .8rem;
+      line-height: 1.65;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 6;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: pre-wrap;
+    }
+    .note-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .4rem;
+      margin-top: .7rem;
+      font-size: .6rem;
+      letter-spacing: .5px;
+      color: rgba(35, 35, 44, .55);
+    }
+    .note-foot i { margin-right: .2rem; }
+
+    @keyframes noteSway {
+      0%, 100% { transform: rotate(var(--r)) translateY(0); }
+      50% { transform: rotate(calc(var(--r) + .7deg)) translateY(-2px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .note { animation: none; }
+    }
+
+    .wall-empty, .wall-loading {
+      padding: 3rem 1rem;
+      text-align: center;
+      font-size: .82rem;
+      letter-spacing: 1px;
+      color: var(--dim);
+    }
+
+    /* ---------- 弹层 ---------- */
+    .wall-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+      background: rgba(0, 0, 0, .58);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+    .wall-mask[hidden] { display: none; }
+
+    .wall-sheet {
+      width: min(560px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 1.25rem 1.3rem 1.35rem;
+      background: var(--panel);
+      border: 1px solid var(--line2);
+      border-radius: var(--radius);
+      box-shadow: var(--card-shadow);
+    }
+    .wall-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: .9rem;
+    }
+    .wall-sheet-title { font-size: .95rem; letter-spacing: 2px; color: var(--a1); }
+    .wall-x {
+      width: 28px; height: 28px;
+      cursor: pointer;
+      color: var(--dim);
+      background: transparent;
+      border: 1px solid var(--line2);
+      border-radius: 50%;
+      line-height: 1;
+    }
+    .wall-x:hover { color: var(--a2); border-color: var(--a2); }
+
+    .wall-field { margin-bottom: .75rem; }
+    .wall-label {
+      display: block;
+      margin-bottom: .3rem;
+      font-size: .62rem;
+      letter-spacing: 1.5px;
+      color: var(--a2);
+      text-transform: uppercase;
+    }
+    .wall-input, .wall-textarea {
+      width: 100%;
+      padding: .55rem .7rem;
+      font-family: inherit;
+      font-size: .84rem;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--panel2);
+      border: 1px solid var(--line2);
+      border-radius: calc(var(--radius) * .5);
+    }
+    .wall-input:focus, .wall-textarea:focus {
+      outline: none;
+      border-color: var(--a1);
+      box-shadow: 0 0 0 1px var(--a1);
+    }
+    .wall-textarea { min-height: 150px; resize: vertical; }
+    .wall-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .8rem;
+      flex-wrap: wrap;
+      font-size: .68rem;
+      color: var(--dim);
+    }
+    .wall-live { color: var(--a3); }
+
+    .wall-colors { display: flex; gap: .5rem; }
+    .wall-color {
+      width: 26px; height: 26px;
+      cursor: pointer;
+      border-radius: 4px;
+      border: 2px solid transparent;
+      box-shadow: 0 2px 6px rgba(0,0,0,.25);
+    }
+    .wall-color[aria-pressed="true"] { border-color: var(--a1); }
+
+    .wall-sheet-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: .6rem;
+      margin-top: 1rem;
+    }
+
+    /* 详情 */
+    .wall-detail-head { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; margin-bottom: .7rem; }
+    .wall-detail-author { font-size: .9rem; color: var(--a1); }
+    .wall-detail-time { font-size: .68rem; color: var(--dim); }
+    .wall-detail-body {
+      padding: .9rem 1rem;
+      background: var(--note-bg-detail, #fdf8dd);
+      color: #23232c;
+      border-radius: calc(var(--radius) * .5);
+      font-size: .86rem;
+      line-height: 1.8;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .wall-detail-body > :first-child { margin-top: 0; }
+    .wall-detail-body > :last-child { margin-bottom: 0; }
+    .wall-detail-body h1, .wall-detail-body h2, .wall-detail-body h3 {
+      font-size: 1rem;
+      margin: .7rem 0 .4rem;
+      letter-spacing: .5px;
+    }
+    .wall-detail-body p { margin: .45rem 0; }
+    .wall-detail-body ul, .wall-detail-body ol { margin: .4rem 0 .4rem 1.3rem; }
+    .wall-detail-body code {
+      padding: .08rem .3rem;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: .8em;
+      background: rgba(0,0,0,.08);
+      border-radius: 3px;
+    }
+    .wall-detail-body pre {
+      padding: .6rem .7rem;
+      margin: .5rem 0;
+      overflow-x: auto;
+      background: rgba(0,0,0,.08);
+      border-radius: 4px;
+    }
+    .wall-detail-body pre code { background: none; padding: 0; }
+    .wall-detail-body blockquote {
+      margin: .5rem 0;
+      padding-left: .7rem;
+      border-left: 3px solid rgba(0,0,0,.18);
+      color: #4b4b58;
+    }
+    .wall-detail-body a { color: #1c5bd8; }
+    .wall-detail-body table { border-collapse: collapse; }
+    .wall-detail-body th, .wall-detail-body td { border: 1px solid rgba(0,0,0,.15); padding: .2rem .45rem; }
+
+    .wall-detail-actions {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin: .8rem 0 .2rem;
+    }
+    .wall-mini {
+      padding: .3rem .7rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .68rem;
+      letter-spacing: 1px;
+      color: var(--dim);
+      background: transparent;
+      border: 1px solid var(--line2);
+      border-radius: calc(var(--radius) * .45);
+    }
+    .wall-mini:hover { color: var(--a1); border-color: var(--a1); }
+    .wall-mini.danger:hover { color: #ff4d6d; border-color: #ff4d6d; }
+
+    .wall-lock { font-size: .68rem; color: var(--a2); letter-spacing: 1px; }
+
+    .wall-replies { margin-top: 1.1rem; padding-top: .9rem; border-top: 1px dashed var(--line); }
+    .wall-replies h4 { font-size: .7rem; letter-spacing: 1.5px; color: var(--a2); margin-bottom: .6rem; }
+    .reply {
+      display: flex;
+      gap: .6rem;
+      padding: .55rem 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .reply:last-child { border-bottom: none; }
+    .reply-av {
+      flex: 0 0 26px;
+      width: 26px; height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .68rem;
+      font-weight: 700;
+      color: #fff;
+      border-radius: 50%;
+    }
+    .reply-main { flex: 1 1 auto; min-width: 0; }
+    .reply-head { display: flex; align-items: baseline; gap: .5rem; margin-bottom: .12rem; }
+    .reply-name { font-size: .74rem; color: var(--a1); }
+    .reply-time { font-size: .6rem; color: var(--dim); }
+    .reply-text { font-size: .8rem; line-height: 1.7; white-space: pre-wrap; word-break: break-word; color: var(--text); }
+    .wall-locked-tip { font-size: .7rem; color: var(--a2); letter-spacing: 1px; margin-top: .5rem; }
+
+    .reply-form { margin-top: .7rem; }
+    .reply-form .wall-textarea { min-height: 70px; }
+    .reply-form-foot { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-top: .5rem; }
+
+    .wall-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 2rem;
+      z-index: 9500;
+      transform: translateX(-50%);
+      padding: .5rem 1rem;
+      font-size: .76rem;
+      color: var(--btn1-color);
+      background: var(--btn1-bg);
+      border-radius: 999px;
+      box-shadow: var(--btn1-shadow);
+    }
+
+    @media (max-width: 640px) {
+      .wall-wrap { padding: 1.4rem .9rem 3rem; }
+      .wall-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1.1rem .8rem; }
+      .note { padding: .8rem .75rem 1rem; }
+      .note-text { -webkit-line-clamp: 5; font-size: .76rem; }
+      .wall-board { padding: 1.2rem .8rem; }
+      .wall-sheet { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wall-top">
+    <a class="wall-back" href="index.html"><i class="fas fa-chevron-left"></i> BACK_HOME</a>
+    <div class="wall-top-right">
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="切换主题"></button>
+      <span class="sys-status"><span class="dot"></span>WALL ONLINE</span>
+    </div>
+  </header>
+
+  <main class="wall-wrap">
+    <div class="wall-hero">
+      <h1>犇<span>墙</span></h1>
+      <p>&gt;&gt; 贴一张纸条，留一句话 // STICKY NOTES &amp; REPLIES</p>
+    </div>
+
+    <div class="wall-toolbar">
+      <button class="wall-btn wall-btn-main" id="wall-new" type="button">
+        <i class="fas fa-thumbtack"></i> 贴一张纸条
+      </button>
+      <button class="wall-btn" id="wall-refresh" type="button">
+        <i class="fas fa-rotate-right"></i> 刷新
+      </button>
+    </div>
+
+    <div class="wall-board">
+      <div class="wall-grid" id="wall-grid"></div>
+      <div class="wall-loading" id="wall-state">正在加载墙上的纸条 ...</div>
+    </div>
+  </main>
+
+  <!-- 发帖弹层 -->
+  <div class="wall-mask" id="composer" hidden>
+    <div class="wall-sheet" role="dialog" aria-modal="true" aria-label="贴一张纸条">
+      <div class="wall-sheet-head">
+        <span class="wall-sheet-title">// NEW_NOTE</span>
+        <button class="wall-x" type="button" data-close="composer" aria-label="关闭">×</button>
+      </div>
+      <div class="wall-field">
+        <label class="wall-label" for="new-author">署名</label>
+        <input class="wall-input" id="new-author" maxlength="20" placeholder="你的名字（会显示在纸条上）">
+      </div>
+      <div class="wall-field">
+        <label class="wall-label" for="new-content">内容 · 支持 Markdown · 1000 字以内 · 不支持图片</label>
+        <textarea class="wall-textarea" id="new-content" maxlength="1000"
+          placeholder="写点什么吧…&#10;&#10;支持 **粗体**、*斜体*、`代码`、> 引用、- 列表、[链接](https://...) 等"></textarea>
+        <div class="wall-meta-row" style="margin-top:.35rem;">
+          <span class="wall-live" id="new-live"></span>
+          <span id="new-len">0 / 1000</span>
+        </div>
+      </div>
+      <div class="wall-meta-row">
+        <span>纸条颜色</span>
+        <div class="wall-colors" id="new-colors"></div>
+      </div>
+      <div class="wall-sheet-actions">
+        <button class="wall-btn" type="button" data-close="composer">取消</button>
+        <button class="wall-btn wall-btn-main" id="new-submit" type="button">贴上墙</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 详情弹层 -->
+  <div class="wall-mask" id="detail" hidden>
+    <div class="wall-sheet" role="dialog" aria-modal="true" aria-label="纸条详情">
+      <div class="wall-sheet-head">
+        <span class="wall-sheet-title">// NOTE</span>
+        <button class="wall-x" type="button" data-close="detail" aria-label="关闭">×</button>
+      </div>
+      <div class="wall-detail-head">
+        <span class="wall-detail-author" id="d-author"></span>
+        <span class="wall-detail-time" id="d-time"></span>
+        <span class="wall-lock" id="d-lock" hidden><i class="fas fa-lock"></i> 已锁定</span>
+      </div>
+      <div class="wall-detail-body" id="d-body"></div>
+      <div id="d-editor" hidden>
+        <textarea class="wall-textarea" id="d-edit" maxlength="1000"></textarea>
+        <div class="wall-meta-row" style="margin-top:.35rem;">
+          <span class="wall-live" id="d-live"></span>
+          <span id="d-len">0 / 1000</span>
+        </div>
+        <div class="wall-sheet-actions">
+          <button class="wall-btn" type="button" id="d-edit-cancel">取消</button>
+          <button class="wall-btn wall-btn-main" type="button" id="d-edit-save">保存修改</button>
+        </div>
+      </div>
+      <div class="wall-detail-actions">
+        <button class="wall-mini" type="button" id="act-edit"><i class="fas fa-pen"></i> 编辑</button>
+        <button class="wall-mini" type="button" id="act-lock"><i class="fas fa-lock"></i> 锁定</button>
+        <button class="wall-mini danger" type="button" id="act-del"><i class="fas fa-trash"></i> 删除</button>
+      </div>
+      <div class="wall-replies">
+        <h4>// REPLIES <span id="d-reply-count"></span></h4>
+        <div id="d-replies"></div>
+        <div class="reply-form" id="d-reply-form">
+          <textarea class="wall-textarea" id="d-reply-content" maxlength="500" placeholder="回复这张纸条…（纯文本）"></textarea>
+          <div class="reply-form-foot">
+            <span class="wall-live" id="d-reply-live"></span>
+            <button class="wall-btn wall-btn-main" type="button" id="d-reply-submit">回复</button>
+          </div>
+        </div>
+        <p class="wall-locked-tip" id="d-locked-tip" hidden><i class="fas fa-lock"></i> 这张纸条已被作者锁定，暂时不能回复。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 密码弹层 -->
+  <div class="wall-mask" id="pwd-modal" hidden>
+    <div class="wall-sheet" style="width:min(400px,100%);" role="dialog" aria-modal="true" aria-label="作者密码">
+      <div class="wall-sheet-head">
+        <span class="wall-sheet-title">// AUTHOR_ONLY</span>
+        <button class="wall-x pwd-cancel" type="button" aria-label="关闭">×</button>
+      </div>
+      <p style="font-size:.74rem;line-height:1.7;color:var(--dim);margin-bottom:.7rem;">
+        请输入作者密码以使用编辑 / 锁定 / 删除。验证通过后本次会话内不再重复输入。
+      </p>
+      <input class="wall-input" id="pwd-input" type="password" autocomplete="current-password" placeholder="作者密码">
+      <p style="font-size:.7rem;color:#ff6b81;min-height:1.2em;margin-top:.4rem;" id="pwd-err"></p>
+      <div class="wall-sheet-actions">
+        <button class="wall-btn pwd-cancel" type="button">取消</button>
+        <button class="wall-btn wall-btn-main" type="button" id="pwd-ok">验证</button>
+      </div>
+    </div>
+  </div>
+
+  <footer style="text-align:center;padding:1.4rem;font-size:.7rem;letter-spacing:1px;color:var(--dim);">
+    © 2026 CodeJ-40404 // WALL · <a href="index.html" style="color:var(--a1);">返回主页</a>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ====== Supabase 配置（与评论区一致） ====== */
+    var SUPABASE_URL = 'https://mycivwimtxuimoinldbs.supabase.co';
+    var SUPABASE_ANON_KEY = 'sb_publishable_3amXrW3GqBUB677QUX5kFQ_JckiFWHn';
+    var PWD_KEY = 'codej-wall-pw';
+    var AUTHOR_KEY = 'codej-wall-author';
+
+    var COLORS = [
+      { id: 'yellow', bg: '#fdf3b8' },
+      { id: 'pink',   bg: '#ffd9e6' },
+      { id: 'blue',   bg: '#d6ecff' },
+      { id: 'green',  bg: '#dff7d8' },
+      { id: 'purple', bg: '#e8ddff' }
+    ];
+
+    var grid = document.getElementById('wall-grid');
+    var stateEl = document.getElementById('wall-state');
+    var notes = [];
+    var current = null;
+    var color = 'yellow';
+    var replyItems = [];
+
+    /* ---------- 工具 ---------- */
+    function api(path, options) {
+      var opt = options || {};
+      opt.headers = {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json'
+      };
+      if (opt.body) opt.headers.Prefer = 'return=representation';
+      return fetch(SUPABASE_URL + path, opt).then(function (r) {
+        if (!r.ok) {
+          return r.text().then(function (t) { throw new Error(t || ('HTTP ' + r.status)); });
+        }
+        return r.json();
+      });
+    }
+
+    function rpc(name, body) {
+      return api('/rest/v1/rpc/' + name, { method: 'POST', body: JSON.stringify(body) });
+    }
+
+    function fmt(iso) {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      var p = function (n) { return n < 10 ? '0' + n : String(n); };
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+        ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+
+    function hue(name) {
+      var h = 0, s = String(name || '?');
+      for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+      return h;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function stripImages(text) {
+      return String(text)
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+        .replace(/<img\b[^>]*>/gi, '');
+    }
+
+    function maskText(text) {
+      return window.CommentFilter ? window.CommentFilter.mask(text).text : String(text || '');
+    }
+
+    function renderMarkdown(text) {
+      var clean = stripImages(text);
+      if (!window.marked || !window.DOMPurify) {
+        return escapeHtml(clean).replace(/\n/g, '<br>');
+      }
+      var html = marked.parse(clean, { breaks: true, gfm: true });
+      return DOMPurify.sanitize(html, {
+        FORBID_TAGS: ['img', 'style', 'iframe', 'form', 'input', 'video', 'audio', 'svg'],
+        FORBID_ATTR: ['style', 'srcset']
+      });
+    }
+
+    function toast(text) {
+      var old = document.querySelector('.wall-toast');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var el = document.createElement('div');
+      el.className = 'wall-toast';
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2600);
+    }
+
+    function open(id) { document.getElementById(id).hidden = false; }
+    function close(id) { document.getElementById(id).hidden = true; }
+
+    /* ---------- 加载 ---------- */
+    function load() {
+      stateEl.hidden = false;
+      stateEl.textContent = '正在加载墙上的纸条 ...';
+      grid.textContent = '';
+      api('/rest/v1/wall_posts?select=id,author,content,color,locked,created_at,updated_at,wall_replies(count)' +
+          '&order=created_at.desc&limit=200')
+        .then(function (rows) {
+          notes = Array.isArray(rows) ? rows : [];
+          stateEl.hidden = true;
+          renderNotes();
+        })
+        .catch(function (err) {
+          console.warn('[wall] 加载失败', err);
+          stateEl.hidden = false;
+          stateEl.textContent = '加载失败，请稍后刷新重试。';
+        });
+    }
+
+    function replyCount(n) {
+      if (n && n.wall_replies && n.wall_replies.length) return n.wall_replies[0].count || 0;
+      return 0;
+    }
+
+    function renderNotes() {
+      grid.textContent = '';
+      stateEl.hidden = true;
+      if (!notes.length) {
+        stateEl.hidden = false;
+        stateEl.textContent = '墙上还空着，来贴第一张纸条吧。';
+        return;
+      }
+      var frag = document.createDocumentFragment();
+      notes.forEach(function (n) { frag.appendChild(buildNote(n)); });
+      grid.appendChild(frag);
+    }
+
+    function buildNote(n) {
+      var el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'note';
+      el.style.setProperty('--note-bg', noteBg(n.color));
+      el.style.setProperty('--r', (((n.id * 37) % 7) - 3) + 'deg');
+      el.style.setProperty('--dur', (6 + (n.id % 5)) + 's');
+      el.style.setProperty('--delay', '-' + (n.id % 7) + 's');
+      el.addEventListener('click', function () { openDetail(n); });
+
+      var head = document.createElement('div');
+      head.className = 'note-author';
+      var author = document.createElement('span');
+      author.textContent = n.author || '匿名';
+      head.appendChild(author);
+      if (n.locked) {
+        var lock = document.createElement('i');
+        lock.className = 'fas fa-lock note-lock';
+        head.appendChild(lock);
+      }
+
+      var text = document.createElement('div');
+      text.className = 'note-text';
+      text.textContent = maskText(stripImages(n.content));
+
+      var foot = document.createElement('div');
+      foot.className = 'note-foot';
+      var time = document.createElement('span');
+      time.textContent = fmt(n.created_at);
+      var cnt = document.createElement('span');
+      cnt.innerHTML = '<i class="fas fa-comment-dots"></i>' + replyCount(n);
+      foot.appendChild(time);
+      foot.appendChild(cnt);
+
+      el.appendChild(head);
+      el.appendChild(text);
+      el.appendChild(foot);
+      return el;
+    }
+
+    function noteBg(c) {
+      for (var i = 0; i < COLORS.length; i++) if (COLORS[i].id === c) return COLORS[i].bg;
+      return COLORS[0].bg;
+    }
+
+    /* ---------- 发帖 ---------- */
+    function initComposer() {
+      var colorsEl = document.getElementById('new-colors');
+      COLORS.forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'wall-color';
+        b.style.background = c.bg;
+        b.setAttribute('aria-label', c.id);
+        b.setAttribute('aria-pressed', String(c.id === color));
+        b.addEventListener('click', function () {
+          color = c.id;
+          Array.prototype.forEach.call(colorsEl.children, function (x) {
+            x.setAttribute('aria-pressed', String(x === b));
+          });
+        });
+        colorsEl.appendChild(b);
+      });
+
+      var content = document.getElementById('new-content');
+      var live = document.getElementById('new-live');
+      var len = document.getElementById('new-len');
+      content.addEventListener('input', function () {
+        len.textContent = content.value.length + ' / 1000';
+        if (window.CommentFilter && content.value) {
+          var r = window.CommentFilter.mask(stripImages(content.value));
+          live.textContent = r.hits ? '已自动屏蔽 ' + r.hits + ' 处不当内容' : '';
+        } else {
+          live.textContent = '';
+        }
+      });
+
+      try {
+        var saved = localStorage.getItem(AUTHOR_KEY);
+        if (saved) document.getElementById('new-author').value = saved;
+      } catch (e) {}
+
+      document.getElementById('new-submit').addEventListener('click', submitPost);
+    }
+
+    function submitPost() {
+      var author = document.getElementById('new-author').value.trim();
+      var raw = document.getElementById('new-content').value.trim();
+      if (!author) { toast('先写个署名'); return; }
+      if (!raw) { toast('内容不能为空'); return; }
+
+      var body = {
+        author: author.slice(0, 20),
+        content: maskText(stripImages(raw)).slice(0, 1000),
+        color: color
+      };
+      var btn = document.getElementById('new-submit');
+      btn.disabled = true;
+      btn.textContent = '贴上中...';
+
+      api('/rest/v1/wall_posts', { method: 'POST', body: JSON.stringify(body) })
+        .then(function (rows) {
+          var row = Array.isArray(rows) && rows[0] ? rows[0] : null;
+          if (row) { row.wall_replies = [{ count: 0 }]; notes.unshift(row); }
+          else { load(); }
+          try { localStorage.setItem(AUTHOR_KEY, body.author); } catch (e) {}
+          document.getElementById('new-content').value = '';
+          document.getElementById('new-len').textContent = '0 / 1000';
+          document.getElementById('new-live').textContent = '';
+          close('composer');
+          renderNotes();
+          toast('已经贴到墙上了');
+        })
+        .catch(function (err) {
+          console.warn('[wall] 发帖失败', err);
+          toast('贴纸条失败，请稍后再试');
+        })
+        .then(function () {
+          btn.disabled = false;
+          btn.textContent = '贴上墙';
+        });
+    }
+
+    /* ---------- 详情 ---------- */
+    function openDetail(n) {
+      current = n;
+      document.getElementById('d-author').textContent = n.author || '匿名';
+      document.getElementById('d-time').textContent = fmt(n.created_at) + (n.updated_at ? ' · 已编辑' : '');
+      document.getElementById('d-lock').hidden = !n.locked;
+      document.getElementById('d-body').innerHTML = renderMarkdown(n.content);
+      document.getElementById('d-body').style.setProperty('--note-bg-detail', noteBg(n.color));
+      document.getElementById('act-lock').innerHTML = n.locked ?
+        '<i class="fas fa-lock-open"></i> 解锁' : '<i class="fas fa-lock"></i> 锁定';
+      document.getElementById('d-editor').hidden = true;
+      document.getElementById('d-body').hidden = false;
+      document.getElementById('d-reply-form').hidden = !!n.locked;
+      document.getElementById('d-locked-tip').hidden = !n.locked;
+      document.getElementById('d-reply-content').value = '';
+      document.getElementById('d-reply-live').textContent = '';
+      open('detail');
+      loadReplies(n.id);
+    }
+
+    function loadReplies(postId) {
+      var box = document.getElementById('d-replies');
+      box.textContent = '正在加载回复 ...';
+      replyItems = [];
+      api('/rest/v1/wall_replies?select=id,author,content,created_at&post_id=eq.' +
+          encodeURIComponent(postId) + '&order=created_at.asc&limit=300')
+        .then(function (rows) {
+          replyItems = Array.isArray(rows) ? rows : [];
+          renderReplies();
+        })
+        .catch(function (err) {
+          console.warn('[wall] 回复加载失败', err);
+          box.textContent = '回复加载失败。';
+        });
+    }
+
+    function renderReplies() {
+      var box = document.getElementById('d-replies');
+      box.textContent = '';
+      document.getElementById('d-reply-count').textContent =
+        replyItems.length ? '(' + replyItems.length + ')' : '';
+      if (!replyItems.length) {
+        var p = document.createElement('p');
+        p.style.cssText = 'font-size:.74rem;color:var(--dim);';
+        p.textContent = '还没有回复。';
+        box.appendChild(p);
+        return;
+      }
+      replyItems.forEach(function (r) {
+        var item = document.createElement('div');
+        item.className = 'reply';
+
+        var av = document.createElement('div');
+        av.className = 'reply-av';
+        av.textContent = String(r.author || '?').trim().charAt(0).toUpperCase();
+        av.style.background = 'hsl(' + hue(r.author) + ', 62%, 42%)';
+
+        var main = document.createElement('div');
+        main.className = 'reply-main';
+        var head = document.createElement('div');
+        head.className = 'reply-head';
+        var name = document.createElement('span');
+        name.className = 'reply-name';
+        name.textContent = r.author || '匿名';
+        var time = document.createElement('span');
+        time.className = 'reply-time';
+        time.textContent = fmt(r.created_at);
+        head.appendChild(name);
+        head.appendChild(time);
+        var text = document.createElement('div');
+        text.className = 'reply-text';
+        text.textContent = maskText(r.content);
+        main.appendChild(head);
+        main.appendChild(text);
+        item.appendChild(av);
+        item.appendChild(main);
+        box.appendChild(item);
+      });
+    }
+
+    function submitReply() {
+      if (!current) return;
+      if (current.locked) { toast('这张纸条已锁定'); return; }
+      var raw = document.getElementById('d-reply-content').value.trim();
+      if (!raw) { toast('回复不能为空'); return; }
+      var author = '';
+      try { author = localStorage.getItem(AUTHOR_KEY) || ''; } catch (e) {}
+      if (!author) author = '匿名';
+
+      var btn = document.getElementById('d-reply-submit');
+      btn.disabled = true;
+      api('/rest/v1/wall_replies', {
+        method: 'POST',
+        body: JSON.stringify({
+          post_id: current.id,
+          author: author.slice(0, 20),
+          content: maskText(raw).slice(0, 500)
+        })
+      }).then(function (rows) {
+        if (Array.isArray(rows) && rows[0]) replyItems.push(rows[0]);
+        document.getElementById('d-reply-content').value = '';
+        document.getElementById('d-reply-live').textContent = '';
+        renderReplies();
+        updateReplyCount(current.id, replyItems.length);
+      }).catch(function (err) {
+        console.warn('[wall] 回复失败', err);
+        toast('回复失败，请稍后再试');
+      }).then(function () { btn.disabled = false; });
+    }
+
+    function updateReplyCount(id, count) {
+      for (var i = 0; i < notes.length; i++) {
+        if (notes[i].id === id) {
+          notes[i].wall_replies = [{ count: count }];
+          break;
+        }
+      }
+      renderNotes();
+    }
+
+    /* ---------- 作者密码 ---------- */
+    function cachedPwd() {
+      try { return sessionStorage.getItem(PWD_KEY) || ''; } catch (e) { return ''; }
+    }
+
+    function setPwd(p) {
+      try { sessionStorage.setItem(PWD_KEY, p); } catch (e) {}
+    }
+
+    function clearPwd() {
+      try { sessionStorage.removeItem(PWD_KEY); } catch (e) {}
+    }
+
+    function requirePassword() {
+      var cached = cachedPwd();
+      if (cached) return Promise.resolve(cached);
+
+      return new Promise(function (resolve) {
+        var mask = document.getElementById('pwd-modal');
+        var input = document.getElementById('pwd-input');
+        var err = document.getElementById('pwd-err');
+        var ok = document.getElementById('pwd-ok');
+        var cancels = mask.querySelectorAll('.pwd-cancel');
+        input.value = '';
+        err.textContent = '';
+        open('pwd-modal');
+        setTimeout(function () { input.focus(); }, 30);
+
+        function done(value) {
+          ok.removeEventListener('click', submit);
+          input.removeEventListener('keydown', onKey);
+          mask.removeEventListener('click', onMask);
+          Array.prototype.forEach.call(cancels, function (b) {
+            b.removeEventListener('click', onCancel);
+          });
+          close('pwd-modal');
+          resolve(value);
+        }
+        function onCancel() { done(''); }
+        function submit() {
+          var p = input.value;
+          if (!p) { err.textContent = '密码不能为空'; return; }
+          ok.disabled = true;
+          rpc('wall_verify', { pw: p }).then(function (res) {
+            ok.disabled = false;
+            if (res === true) {
+              setPwd(p);
+              done(p);
+            } else {
+              err.textContent = '密码不正确';
+            }
+          }).catch(function () {
+            ok.disabled = false;
+            err.textContent = '验证失败，请稍后再试';
+          });
+        }
+        function onKey(e) { if (e.key === 'Enter') submit(); }
+        function onMask(e) { if (e.target === mask) done(''); }
+
+        ok.addEventListener('click', submit);
+        input.addEventListener('keydown', onKey);
+        mask.addEventListener('click', onMask);
+        Array.prototype.forEach.call(cancels, function (b) {
+          b.addEventListener('click', onCancel);
+        });
+      });
+    }
+
+    function runAction(fn) {
+      requirePassword().then(function (pw) {
+        if (!pw) return;
+        return fn(pw);
+      });
+    }
+
+    /* ---------- 编辑 / 锁定 / 删除 ---------- */
+    function initDetail() {
+      var body = document.getElementById('d-body');
+      var editor = document.getElementById('d-editor');
+      var editArea = document.getElementById('d-edit');
+      var editLive = document.getElementById('d-live');
+      var editLen = document.getElementById('d-len');
+
+      editArea.addEventListener('input', function () {
+        editLen.textContent = editArea.value.length + ' / 1000';
+        if (window.CommentFilter && editArea.value) {
+          var r = window.CommentFilter.mask(stripImages(editArea.value));
+          editLive.textContent = r.hits ? '已自动屏蔽 ' + r.hits + ' 处不当内容' : '';
+        } else {
+          editLive.textContent = '';
+        }
+      });
+
+      document.getElementById('act-edit').addEventListener('click', function () {
+        if (!current) return;
+        requirePassword().then(function (pw) {
+          if (!pw) return;
+          editArea.value = current.content;
+          editLen.textContent = current.content.length + ' / 1000';
+          editor.hidden = false;
+          body.hidden = true;
+          editArea.focus();
+        });
+      });
+
+      document.getElementById('d-edit-cancel').addEventListener('click', function () {
+        editor.hidden = true;
+        body.hidden = false;
+      });
+
+      document.getElementById('d-edit-save').addEventListener('click', function () {
+        if (!current) return;
+        var raw = editArea.value.trim();
+        if (!raw) { toast('内容不能为空'); return; }
+        var text = maskText(stripImages(raw)).slice(0, 1000);
+        rpc('wall_update_post', { pw: cachedPwd(), pid: current.id, new_content: text })
+          .then(function (res) {
+            if (res === true) {
+              current.content = text;
+              current.updated_at = new Date().toISOString();
+              body.innerHTML = renderMarkdown(text);
+              editor.hidden = true;
+              body.hidden = false;
+              document.getElementById('d-time').textContent =
+                fmt(current.created_at) + ' · 已编辑';
+              var idx = notes.findIndex(function (x) { return x.id === current.id; });
+              if (idx >= 0) notes[idx] = current;
+              renderNotes();
+              toast('已保存');
+            } else {
+              clearPwd();
+              toast('操作被拒绝，请重新验证密码');
+            }
+          }).catch(function (err) {
+            console.warn('[wall] 编辑失败', err);
+            toast('保存失败');
+          });
+      });
+
+      document.getElementById('act-lock').addEventListener('click', function () {
+        if (!current) return;
+        requirePassword().then(function (pw) {
+          if (!pw) return;
+          rpc('wall_set_lock', { pw: pw, pid: current.id, new_locked: !current.locked })
+            .then(function (res) {
+              if (res === true) {
+                current.locked = !current.locked;
+                document.getElementById('d-lock').hidden = !current.locked;
+                document.getElementById('d-reply-form').hidden = !!current.locked;
+                document.getElementById('d-locked-tip').hidden = !current.locked;
+                document.getElementById('act-lock').innerHTML = current.locked ?
+                  '<i class="fas fa-lock-open"></i> 解锁' : '<i class="fas fa-lock"></i> 锁定';
+                var idx = notes.findIndex(function (x) { return x.id === current.id; });
+                if (idx >= 0) notes[idx] = current;
+                renderNotes();
+                toast(current.locked ? '已锁定' : '已解锁');
+              } else {
+                clearPwd();
+                toast('操作被拒绝，请重新验证密码');
+              }
+            }).catch(function (err) {
+              console.warn('[wall] 锁定失败', err);
+              toast('操作失败');
+            });
+        });
+      });
+
+      document.getElementById('act-del').addEventListener('click', function () {
+        if (!current) return;
+        if (!window.confirm('确定删除这张纸条？其下的回复也会一起删除。')) return;
+        requirePassword().then(function (pw) {
+          if (!pw) return;
+          rpc('wall_delete_post', { pw: pw, pid: current.id }).then(function (res) {
+            if (res === true) {
+              notes = notes.filter(function (x) { return x.id !== current.id; });
+              close('detail');
+              renderNotes();
+              toast('已删除');
+            } else {
+              clearPwd();
+              toast('操作被拒绝，请重新验证密码');
+            }
+          }).catch(function (err) {
+            console.warn('[wall] 删除失败', err);
+            toast('删除失败');
+          });
+        });
+      });
+
+      document.getElementById('d-reply-submit').addEventListener('click', submitReply);
+      document.getElementById('d-reply-content').addEventListener('input', function () {
+        var v = this.value;
+        document.getElementById('d-reply-live').textContent = v.length ? (v.length + ' / 500') : '';
+      });
+    }
+
+    /* ---------- 弹层关闭 ---------- */
+    function initOverlays() {
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-close]');
+        if (btn) {
+          var id = btn.getAttribute('data-close');
+          close(id === 'pwd' ? 'pwd-modal' : id);
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          close('composer');
+          close('detail');
+          var pc = document.querySelector('#pwd-modal .pwd-cancel');
+          if (pc) pc.click();
+        }
+      });
+      document.querySelectorAll('.wall-mask').forEach(function (m) {
+        if (m.id === 'pwd-modal') return; // 密码框由 requirePassword 自行处理关闭
+        m.addEventListener('click', function (e) {
+          if (e.target === m) m.hidden = true;
+        });
+      });
+    }
+
+    /* ---------- 启动 ---------- */
+    function init() {
+      initOverlays();
+      initComposer();
+      initDetail();
+      document.getElementById('wall-new').addEventListener('click', function () { open('composer'); });
+      document.getElementById('wall-refresh').addEventListener('click', load);
+
+      if (window.CommentFilter) {
+        window.CommentFilter.load().then(load, load);
+      } else {
+        load();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+  </script>
+</body>
+</html>
