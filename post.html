@@ -6,8 +6,12 @@
   <meta name="description" content="CodeJ-40404 的博客文章">
   <title>文章 // CodeJ-40404</title>
   <script>
-    // 尽早应用已保存的主题，避免闪烁
-    try { document.documentElement.dataset.theme = localStorage.getItem('codej-theme') || 'cyber'; } catch (e) {}
+    // 尽早应用已保存的主题，避免闪烁（彩蛋主题由脚本按日期校验）
+    try {
+      var t = localStorage.getItem('codej-theme') || 'cyber';
+      if (['modern', 'star', 'cyber', 'glass', 'pixel'].indexOf(t) < 0) t = 'cyber';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
   </script>
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -22,6 +26,7 @@
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+  <script src="easter-eggs.js" defer></script>
   <script src="app.js" defer></script>
   <script src="gallery.js" defer></script>
 </head>

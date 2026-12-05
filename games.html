@@ -11,6 +11,7 @@
   (function(){
     try{
       var t = localStorage.getItem('codej-theme') || 'cyber';
+      if (['modern', 'star', 'cyber', 'glass', 'pixel'].indexOf(t) < 0) t = 'cyber';
       document.documentElement.setAttribute('data-theme', t);
     }catch(e){}
   })();
@@ -285,20 +286,33 @@
   <p class="games-footer-note">MORE GAMES COMING SOON <i>//</i> 有新点子就开工</p>
 </div>
 
+<script src="easter-eggs.js"></script>
 <script>
 /* 主题切换（与主页共享 codej-theme） */
-var THEMES = [
+var BASE_THEMES = [
   { id: 'modern', name: 'MODERN', icon: 'fa-feather' },
   { id: 'star',   name: 'STAR',   icon: 'fa-star' },
   { id: 'cyber',  name: 'CYBER',  icon: 'fa-bolt' },
   { id: 'glass',  name: 'GLASS',  icon: 'fa-droplet' },
   { id: 'pixel',  name: '8BIT',   icon: 'fa-terminal' }
 ];
+/* 日期彩蛋主题只在当天加入轮换列表 */
+var EGG_THEMES = (window.CodejEggs && window.CodejEggs.eggs) || [];
+var THEMES = BASE_THEMES.concat(EGG_THEMES);
 var gThemeBtn = document.getElementById('theme-toggle');
 function gCurrentTheme(){ return document.documentElement.dataset.theme || 'cyber'; }
 function gApplyTheme(id){
   document.documentElement.dataset.theme = id;
   try{ localStorage.setItem('codej-theme', id); }catch(e){}
+  var egg = EGG_THEMES.find(function(x){ return x.id === id; });
+  if(egg){
+    document.documentElement.setAttribute('data-egg-theme', id);
+    if(egg.variant) document.documentElement.setAttribute('data-geek', egg.variant);
+    else document.documentElement.removeAttribute('data-geek');
+  } else {
+    document.documentElement.removeAttribute('data-egg-theme');
+    document.documentElement.removeAttribute('data-geek');
+  }
   var t = THEMES.find(function(x){ return x.id===id; });
   if(gThemeBtn && t){
     gThemeBtn.innerHTML = '<i class="fas ' + t.icon + '"></i> ' + t.name;
@@ -312,7 +326,12 @@ if(gThemeBtn){
     gApplyTheme(THEMES[(idx+1) % THEMES.length].id);
   });
 }
-gApplyTheme(gCurrentTheme());
+(function(){
+  var saved = null;
+  try{ saved = localStorage.getItem('codej-theme'); }catch(e){}
+  var valid = THEMES.some(function(t){ return t.id === saved; });
+  gApplyTheme(valid ? saved : 'cyber');
+})();
 
 /* 下载卡片：点击缩略图切换主图 */
 document.querySelectorAll('.dl-card').forEach(function(card){

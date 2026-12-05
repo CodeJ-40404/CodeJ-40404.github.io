@@ -9,13 +9,16 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ================= 主题管理 ================= */
-  var THEMES = [
+  var BASE_THEMES = [
     { id: 'modern', name: 'MODERN', icon: 'fa-feather' },
     { id: 'star',   name: 'STAR',   icon: 'fa-star' },
     { id: 'cyber',  name: 'CYBER',  icon: 'fa-bolt' },
     { id: 'glass',  name: 'GLASS',  icon: 'fa-droplet' },
     { id: 'pixel',  name: '8BIT',   icon: 'fa-terminal' }
   ];
+  /* 日期彩蛋主题只在当天加入轮换列表；平时不可见 */
+  var EGG_THEMES = (window.CodejEggs && window.CodejEggs.eggs) || [];
+  var THEMES = BASE_THEMES.concat(EGG_THEMES);
   var themeBtn = document.getElementById('theme-toggle');
 
   function currentTheme() { return root.dataset.theme || 'cyber'; }
@@ -23,6 +26,17 @@
   function applyTheme(id) {
     root.dataset.theme = id;
     try { localStorage.setItem('codej-theme', id); } catch (e) { /* 隐私模式等 */ }
+
+    var egg = EGG_THEMES.find(function (t) { return t.id === id; });
+    if (egg) {
+      root.setAttribute('data-egg-theme', id);
+      if (egg.variant) root.setAttribute('data-geek', egg.variant);
+      else root.removeAttribute('data-geek');
+    } else {
+      root.removeAttribute('data-egg-theme');
+      root.removeAttribute('data-geek');
+    }
+
     var t = THEMES.find(function (x) { return x.id === id; });
     if (themeBtn && t) {
       themeBtn.innerHTML = '<i class="fas ' + t.icon + '"></i> ' + t.name;
@@ -36,7 +50,12 @@
       applyTheme(THEMES[(idx + 1) % THEMES.length].id);
     });
   }
-  applyTheme(THEMES.some(function (t) { return t.id === currentTheme(); }) ? currentTheme() : 'cyber');
+  (function initTheme() {
+    var saved = null;
+    try { saved = localStorage.getItem('codej-theme'); } catch (e) {}
+    var valid = THEMES.some(function (t) { return t.id === saved; });
+    applyTheme(valid ? saved : 'cyber');
+  })();
 
   /* ================= 鼠标轨迹粒子 ================= */
   var trail = document.getElementById('trail');

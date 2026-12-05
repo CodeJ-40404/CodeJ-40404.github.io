@@ -6,14 +6,19 @@
   <meta name="description" content="犇墙 — 贴满纸条的留言墙，支持 Markdown 与回复">
   <title>CodeJ-40404 // WALL</title>
   <script>
-    // 尽早应用已保存的主题，避免闪烁
-    try { document.documentElement.dataset.theme = localStorage.getItem('codej-theme') || 'cyber'; } catch (e) {}
+    // 尽早应用已保存的主题，避免闪烁（彩蛋主题由脚本按日期校验）
+    try {
+      var t = localStorage.getItem('codej-theme') || 'cyber';
+      if (['modern', 'star', 'cyber', 'glass', 'pixel'].indexOf(t) < 0) t = 'cyber';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
   </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <!-- Markdown 渲染 + 白名单净化（用户内容必须净化） -->
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js" defer></script>
+  <script src="easter-eggs.js" defer></script>
   <script src="app.js" defer></script>
   <script src="comment-filter.js" defer></script>
   <style>

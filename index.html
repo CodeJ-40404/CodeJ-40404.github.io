@@ -6,13 +6,18 @@
   <meta name="description" content="CodeJ-40404 的个人主页 — C++ / 游戏开发 / 工具 / 博客">
   <title>CodeJ-40404 // HOME</title>
   <script>
-    // 尽早应用已保存的主题，避免闪烁
-    try { document.documentElement.dataset.theme = localStorage.getItem('codej-theme') || 'cyber'; } catch (e) {}
+    // 尽早应用已保存的主题，避免闪烁（彩蛋主题由脚本按日期校验）
+    try {
+      var t = localStorage.getItem('codej-theme') || 'cyber';
+      if (['modern', 'star', 'cyber', 'glass', 'pixel'].indexOf(t) < 0) t = 'cyber';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
   </script>
   <!-- Font Awesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="style.css?v=5">
-  <script src="app.js?v=5" defer></script>
+  <script src="easter-eggs.js" defer></script>
+  <script src="app.js?v=6" defer></script>
   <script src="gallery.js" defer></script>
 </head>
 <body>

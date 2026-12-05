@@ -2216,3 +2216,557 @@ footer .flicker-word { color: var(--a2); animation: word-flicker 5s infinite; }
   .wpn2 { left: 28%; }
   .wpn3 { left: 8%; top: 150px; }
 }
+
+/* ============================================================
+   日期彩蛋主题（仅在特定日期由 easter-eggs.js 激活）
+   ============================================================ */
+
+/* 所有彩蛋主题共用的基础变量；具体主题只需覆盖配色 */
+html[data-egg-theme] {
+  --bg: #070912;
+  --bg-image: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255, 255, 255, 0.06), transparent 70%);
+  --nav-bg: rgba(7, 9, 18, 0.82);
+  --panel: rgba(14, 18, 34, 0.82);
+  --panel2: rgba(10, 13, 26, 0.92);
+  --panel3: rgba(255, 255, 255, 0.05);
+  --text: #d6dbe8;
+  --dim: #7d869c;
+  --a1: #8ab4ff;
+  --a2: #ff7ab6;
+  --a3: #ffd166;
+  --green: #6ee7b7;
+  --line: rgba(138, 180, 255, 0.18);
+  --line2: rgba(138, 180, 255, 0.32);
+  --title: #ffffff;
+  --title-glow: 0 0 18px rgba(138, 180, 255, 0.4);
+  --glow-a1: 0 0 12px rgba(138, 180, 255, 0.45);
+  --glow-a2: 0 0 8px rgba(255, 122, 182, 0.45);
+  --glow-a3: 0 0 10px rgba(255, 209, 102, 0.4);
+  --font: 'Segoe UI', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --radius: 12px;
+  --btn-radius: 10px;
+  --btn-clip: none;
+  --btn1-bg: linear-gradient(90deg, #8ab4ff, #c084fc);
+  --btn1-color: #06101f;
+  --btn1-shadow: 0 6px 20px rgba(138, 180, 255, 0.35);
+  --btn1-shadow-h: 0 10px 28px rgba(138, 180, 255, 0.55);
+  --btn2-color: #8ab4ff;
+  --btn2-bg: rgba(255, 255, 255, 0.06);
+  --btn2-border: rgba(138, 180, 255, 0.45);
+  --btn2-bg-h: rgba(138, 180, 255, 0.16);
+  --btn2-shadow-h: 0 6px 20px rgba(138, 180, 255, 0.25);
+  --card-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  --scroll-bg: #0a0d19;
+  --scroll-thumb: linear-gradient(#8ab4ff, #c084fc);
+  --sel-bg: #8ab4ff;
+  --sel-color: #06101f;
+}
+
+/* 生日：农历二月初二 */
+html[data-theme="birthday"] {
+  --bg: #160a14;
+  --bg-image: radial-gradient(ellipse 70% 55% at 18% 0%, rgba(255, 107, 157, 0.3), transparent 62%),
+              radial-gradient(ellipse 60% 45% at 88% 12%, rgba(255, 209, 102, 0.22), transparent 62%);
+  --nav-bg: rgba(22, 10, 20, 0.82);
+  --panel: rgba(34, 15, 29, 0.84);
+  --panel2: rgba(24, 9, 21, 0.92);
+  --panel3: rgba(255, 107, 157, 0.08);
+  --text: #f6e6ee;
+  --dim: #bb93a6;
+  --a1: #ff6b9d;
+  --a2: #ffd166;
+  --a3: #c084fc;
+  --line: rgba(255, 107, 157, 0.2);
+  --line2: rgba(255, 107, 157, 0.38);
+  --title: #fff5f9;
+  --title-glow: 0 0 20px rgba(255, 107, 157, 0.5);
+  --glow-a1: 0 0 12px rgba(255, 107, 157, 0.5);
+  --glow-a2: 0 0 10px rgba(255, 209, 102, 0.45);
+  --glow-a3: 0 0 10px rgba(192, 132, 252, 0.4);
+  --btn1-bg: linear-gradient(90deg, #ff6b9d, #ffd166);
+  --btn1-color: #2a0714;
+  --btn1-shadow: 0 6px 20px rgba(255, 107, 157, 0.35);
+  --btn1-shadow-h: 0 10px 30px rgba(255, 107, 157, 0.55);
+  --btn2-color: #ffd166;
+  --btn2-bg: rgba(255, 107, 157, 0.08);
+  --btn2-border: rgba(255, 107, 157, 0.5);
+  --btn2-bg-h: rgba(255, 107, 157, 0.18);
+  --btn2-shadow-h: 0 6px 20px rgba(255, 107, 157, 0.25);
+  --scroll-bg: #1a0b17;
+  --scroll-thumb: linear-gradient(#ff6b9d, #ffd166);
+  --sel-bg: #ff6b9d;
+  --sel-color: #2a0714;
+}
+
+/* 春节 / 元宵 */
+html[data-theme="spring"] {
+  --bg: #160404;
+  --bg-image: radial-gradient(ellipse 70% 50% at 50% -10%, rgba(255, 77, 77, 0.26), transparent 60%),
+              radial-gradient(ellipse 55% 40% at 12% 100%, rgba(255, 209, 102, 0.18), transparent 65%);
+  --nav-bg: rgba(22, 4, 4, 0.86);
+  --panel: rgba(38, 10, 10, 0.84);
+  --panel2: rgba(26, 6, 6, 0.92);
+  --panel3: rgba(255, 77, 77, 0.08);
+  --text: #f7e3e3;
+  --dim: #c08f8f;
+  --a1: #ff4d4d;
+  --a2: #ffd166;
+  --a3: #ff9f43;
+  --line: rgba(255, 77, 77, 0.2);
+  --line2: rgba(255, 77, 77, 0.38);
+  --title: #fff3f3;
+  --title-glow: 0 0 20px rgba(255, 77, 77, 0.5);
+  --glow-a1: 0 0 12px rgba(255, 77, 77, 0.5);
+  --glow-a2: 0 0 10px rgba(255, 209, 102, 0.45);
+  --glow-a3: 0 0 10px rgba(255, 159, 67, 0.4);
+  --btn1-bg: linear-gradient(90deg, #ff4d4d, #ffd166);
+  --btn1-color: #2a0505;
+  --btn1-shadow: 0 6px 20px rgba(255, 77, 77, 0.35);
+  --btn1-shadow-h: 0 10px 30px rgba(255, 77, 77, 0.55);
+  --btn2-color: #ffd166;
+  --btn2-bg: rgba(255, 77, 77, 0.08);
+  --btn2-border: rgba(255, 77, 77, 0.5);
+  --btn2-bg-h: rgba(255, 77, 77, 0.18);
+  --btn2-shadow-h: 0 6px 20px rgba(255, 77, 77, 0.25);
+  --scroll-bg: #1a0606;
+  --scroll-thumb: linear-gradient(#ff4d4d, #ffd166);
+  --sel-bg: #ff4d4d;
+  --sel-color: #2a0505;
+}
+
+/* 端午 */
+html[data-theme="dragon"] {
+  --bg: #04120c;
+  --bg-image: radial-gradient(ellipse 70% 50% at 50% -10%, rgba(74, 222, 128, 0.2), transparent 60%),
+              radial-gradient(ellipse 55% 40% at 88% 100%, rgba(34, 211, 238, 0.16), transparent 65%);
+  --nav-bg: rgba(4, 18, 12, 0.86);
+  --panel: rgba(8, 30, 20, 0.84);
+  --panel2: rgba(5, 22, 15, 0.92);
+  --panel3: rgba(74, 222, 128, 0.07);
+  --text: #dff5e8;
+  --dim: #86ad99;
+  --a1: #4ade80;
+  --a2: #22d3ee;
+  --a3: #facc15;
+  --line: rgba(74, 222, 128, 0.2);
+  --line2: rgba(74, 222, 128, 0.36);
+  --title: #f0fff7;
+  --title-glow: 0 0 20px rgba(74, 222, 128, 0.45);
+  --glow-a1: 0 0 12px rgba(74, 222, 128, 0.5);
+  --glow-a2: 0 0 10px rgba(34, 211, 238, 0.45);
+  --glow-a3: 0 0 10px rgba(250, 204, 21, 0.4);
+  --btn1-bg: linear-gradient(90deg, #4ade80, #22d3ee);
+  --btn1-color: #03130c;
+  --btn1-shadow: 0 6px 20px rgba(74, 222, 128, 0.3);
+  --btn1-shadow-h: 0 10px 30px rgba(34, 211, 238, 0.45);
+  --btn2-color: #4ade80;
+  --btn2-bg: rgba(74, 222, 128, 0.08);
+  --btn2-border: rgba(74, 222, 128, 0.5);
+  --btn2-bg-h: rgba(74, 222, 128, 0.16);
+  --btn2-shadow-h: 0 6px 20px rgba(74, 222, 128, 0.25);
+  --scroll-bg: #04120c;
+  --scroll-thumb: linear-gradient(#4ade80, #22d3ee);
+  --sel-bg: #4ade80;
+  --sel-color: #03130c;
+}
+
+/* 儿童节 */
+html[data-theme="children"] {
+  --bg: #071426;
+  --bg-image: radial-gradient(ellipse 60% 45% at 15% 0%, rgba(255, 217, 61, 0.24), transparent 60%),
+              radial-gradient(ellipse 55% 40% at 85% 10%, rgba(255, 107, 214, 0.22), transparent 60%),
+              radial-gradient(ellipse 60% 45% at 50% 110%, rgba(77, 212, 255, 0.18), transparent 65%);
+  --nav-bg: rgba(7, 20, 38, 0.85);
+  --panel: rgba(14, 32, 56, 0.84);
+  --panel2: rgba(9, 22, 40, 0.92);
+  --panel3: rgba(255, 217, 61, 0.07);
+  --text: #e4f1ff;
+  --dim: #8aa4c0;
+  --a1: #ffd93d;
+  --a2: #ff6bd6;
+  --a3: #4dd4ff;
+  --green: #6ee7b7;
+  --line: rgba(255, 217, 61, 0.18);
+  --line2: rgba(255, 217, 61, 0.34);
+  --title: #fffdf0;
+  --title-glow: 0 0 20px rgba(255, 217, 61, 0.45);
+  --glow-a1: 0 0 12px rgba(255, 217, 61, 0.5);
+  --glow-a2: 0 0 10px rgba(255, 107, 214, 0.45);
+  --glow-a3: 0 0 10px rgba(77, 212, 255, 0.45);
+  --btn1-bg: linear-gradient(90deg, #ffd93d, #ff6bd6);
+  --btn1-color: #24102a;
+  --btn1-shadow: 0 6px 20px rgba(255, 217, 61, 0.3);
+  --btn1-shadow-h: 0 10px 30px rgba(255, 107, 214, 0.45);
+  --btn2-color: #4dd4ff;
+  --btn2-bg: rgba(77, 212, 255, 0.08);
+  --btn2-border: rgba(77, 212, 255, 0.5);
+  --btn2-bg-h: rgba(77, 212, 255, 0.16);
+  --btn2-shadow-h: 0 6px 20px rgba(77, 212, 255, 0.25);
+  --scroll-bg: #071426;
+  --scroll-thumb: linear-gradient(#ffd93d, #ff6bd6);
+  --sel-bg: #ffd93d;
+  --sel-color: #24102a;
+}
+
+/* 建军节 */
+html[data-theme="army"] {
+  --bg: #0a0f08;
+  --bg-image: radial-gradient(ellipse 70% 50% at 50% -10%, rgba(143, 191, 90, 0.18), transparent 60%),
+              radial-gradient(ellipse 55% 40% at 12% 110%, rgba(230, 57, 70, 0.16), transparent 65%);
+  --nav-bg: rgba(10, 15, 8, 0.88);
+  --panel: rgba(20, 28, 15, 0.84);
+  --panel2: rgba(14, 20, 10, 0.92);
+  --panel3: rgba(143, 191, 90, 0.07);
+  --text: #e6efd8;
+  --dim: #95a382;
+  --a1: #8fbf5a;
+  --a2: #e63946;
+  --a3: #d4af37;
+  --line: rgba(143, 191, 90, 0.2);
+  --line2: rgba(143, 191, 90, 0.36);
+  --title: #f5f9ec;
+  --title-glow: 0 0 20px rgba(143, 191, 90, 0.4);
+  --glow-a1: 0 0 12px rgba(143, 191, 90, 0.5);
+  --glow-a2: 0 0 10px rgba(230, 57, 70, 0.45);
+  --glow-a3: 0 0 10px rgba(212, 175, 55, 0.4);
+  --btn1-bg: linear-gradient(90deg, #8fbf5a, #d4af37);
+  --btn1-color: #10180a;
+  --btn1-shadow: 0 6px 20px rgba(143, 191, 90, 0.3);
+  --btn1-shadow-h: 0 10px 30px rgba(212, 175, 55, 0.4);
+  --btn2-color: #d4af37;
+  --btn2-bg: rgba(143, 191, 90, 0.08);
+  --btn2-border: rgba(143, 191, 90, 0.5);
+  --btn2-bg-h: rgba(143, 191, 90, 0.16);
+  --btn2-shadow-h: 0 6px 20px rgba(143, 191, 90, 0.25);
+  --scroll-bg: #0a0f08;
+  --scroll-thumb: linear-gradient(#8fbf5a, #d4af37);
+  --sel-bg: #8fbf5a;
+  --sel-color: #10180a;
+}
+
+/* 重阳 */
+html[data-theme="double9"] {
+  --bg: #120d08;
+  --bg-image: radial-gradient(ellipse 70% 50% at 20% 0%, rgba(255, 159, 67, 0.24), transparent 62%),
+              radial-gradient(ellipse 55% 40% at 85% 100%, rgba(224, 93, 45, 0.18), transparent 65%);
+  --nav-bg: rgba(18, 13, 8, 0.88);
+  --panel: rgba(30, 21, 13, 0.84);
+  --panel2: rgba(22, 15, 9, 0.92);
+  --panel3: rgba(255, 159, 67, 0.07);
+  --text: #f3e8d8;
+  --dim: #b39a80;
+  --a1: #ff9f43;
+  --a2: #e05d2d;
+  --a3: #ffd166;
+  --line: rgba(255, 159, 67, 0.2);
+  --line2: rgba(255, 159, 67, 0.38);
+  --title: #fff8ee;
+  --title-glow: 0 0 20px rgba(255, 159, 67, 0.45);
+  --glow-a1: 0 0 12px rgba(255, 159, 67, 0.5);
+  --glow-a2: 0 0 10px rgba(224, 93, 45, 0.45);
+  --glow-a3: 0 0 10px rgba(255, 209, 102, 0.4);
+  --btn1-bg: linear-gradient(90deg, #ff9f43, #e05d2d);
+  --btn1-color: #1f1103;
+  --btn1-shadow: 0 6px 20px rgba(255, 159, 67, 0.3);
+  --btn1-shadow-h: 0 10px 30px rgba(224, 93, 45, 0.45);
+  --btn2-color: #ff9f43;
+  --btn2-bg: rgba(255, 159, 67, 0.08);
+  --btn2-border: rgba(255, 159, 67, 0.5);
+  --btn2-bg-h: rgba(255, 159, 67, 0.16);
+  --btn2-shadow-h: 0 6px 20px rgba(255, 159, 67, 0.25);
+  --scroll-bg: #120d08;
+  --scroll-thumb: linear-gradient(#ff9f43, #e05d2d);
+  --sel-bg: #ff9f43;
+  --sel-color: #1f1103;
+}
+
+/* 中秋 */
+html[data-theme="midautumn"] {
+  --bg: #060b1a;
+  --bg-image: radial-gradient(circle at 78% 16%, rgba(255, 209, 102, 0.22), transparent 18%),
+              radial-gradient(ellipse 70% 50% at 20% 0%, rgba(110, 168, 255, 0.18), transparent 62%);
+  --nav-bg: rgba(6, 11, 26, 0.86);
+  --panel: rgba(14, 22, 45, 0.84);
+  --panel2: rgba(9, 15, 32, 0.93);
+  --panel3: rgba(255, 209, 102, 0.06);
+  --text: #e2e9f8;
+  --dim: #8592b4;
+  --a1: #ffd166;
+  --a2: #6ea8ff;
+  --a3: #f4a261;
+  --line: rgba(255, 209, 102, 0.18);
+  --line2: rgba(255, 209, 102, 0.36);
+  --title: #fff9e9;
+  --title-glow: 0 0 22px rgba(255, 209, 102, 0.5);
+  --glow-a1: 0 0 12px rgba(255, 209, 102, 0.5);
+  --glow-a2: 0 0 10px rgba(110, 168, 255, 0.45);
+  --glow-a3: 0 0 10px rgba(244, 162, 97, 0.4);
+  --btn1-bg: linear-gradient(90deg, #ffd166, #6ea8ff);
+  --btn1-color: #0b1226;
+  --btn1-shadow: 0 6px 20px rgba(255, 209, 102, 0.3);
+  --btn1-shadow-h: 0 10px 30px rgba(110, 168, 255, 0.45);
+  --btn2-color: #ffd166;
+  --btn2-bg: rgba(255, 209, 102, 0.08);
+  --btn2-border: rgba(255, 209, 102, 0.5);
+  --btn2-bg-h: rgba(255, 209, 102, 0.16);
+  --btn2-shadow-h: 0 6px 20px rgba(255, 209, 102, 0.25);
+  --scroll-bg: #060b1a;
+  --scroll-thumb: linear-gradient(#ffd166, #6ea8ff);
+  --sel-bg: #ffd166;
+  --sel-color: #0b1226;
+}
+
+/* 国庆 */
+html[data-theme="national"] {
+  --bg: #150506;
+  --bg-image: radial-gradient(ellipse 70% 50% at 50% -10%, rgba(255, 59, 59, 0.26), transparent 60%),
+              radial-gradient(ellipse 55% 40% at 12% 110%, rgba(255, 215, 0, 0.16), transparent 65%);
+  --nav-bg: rgba(21, 5, 6, 0.87);
+  --panel: rgba(36, 10, 11, 0.84);
+  --panel2: rgba(26, 6, 7, 0.92);
+  --panel3: rgba(255, 59, 59, 0.08);
+  --text: #f8e4e4;
+  --dim: #c08f8f;
+  --a1: #ff3b3b;
+  --a2: #ffd700;
+  --a3: #ffb703;
+  --line: rgba(255, 59, 59, 0.2);
+  --line2: rgba(255, 59, 59, 0.38);
+  --title: #fff4f4;
+  --title-glow: 0 0 20px rgba(255, 59, 59, 0.5);
+  --glow-a1: 0 0 12px rgba(255, 59, 59, 0.5);
+  --glow-a2: 0 0 10px rgba(255, 215, 0, 0.45);
+  --glow-a3: 0 0 10px rgba(255, 183, 3, 0.4);
+  --btn1-bg: linear-gradient(90deg, #ff3b3b, #ffd700);
+  --btn1-color: #2a0505;
+  --btn1-shadow: 0 6px 20px rgba(255, 59, 59, 0.35);
+  --btn1-shadow-h: 0 10px 30px rgba(255, 59, 59, 0.55);
+  --btn2-color: #ffd700;
+  --btn2-bg: rgba(255, 59, 59, 0.08);
+  --btn2-border: rgba(255, 59, 59, 0.5);
+  --btn2-bg-h: rgba(255, 59, 59, 0.18);
+  --btn2-shadow-h: 0 6px 20px rgba(255, 59, 59, 0.25);
+  --scroll-bg: #150506;
+  --scroll-thumb: linear-gradient(#ff3b3b, #ffd700);
+  --sel-bg: #ff3b3b;
+  --sel-color: #2a0505;
+}
+
+/* 极客日：圆周率日 / 程序员节 / 斐波那契日 */
+html[data-theme="geek"] {
+  --bg: #030a10;
+  --bg-image: linear-gradient(rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+              radial-gradient(ellipse 70% 50% at 50% -10%, rgba(0, 229, 255, 0.14), transparent 62%);
+  --nav-bg: rgba(3, 12, 18, 0.88);
+  --panel: rgba(5, 20, 30, 0.84);
+  --panel2: rgba(3, 14, 22, 0.93);
+  --panel3: rgba(0, 229, 255, 0.06);
+  --text: #d6f2ff;
+  --dim: #6f97ab;
+  --a1: #00e5ff;
+  --a2: #7c4dff;
+  --a3: #00ffa3;
+  --green: #00ffa3;
+  --line: rgba(0, 229, 255, 0.18);
+  --line2: rgba(0, 229, 255, 0.36);
+  --title: #eaffff;
+  --title-glow: 0 0 20px rgba(0, 229, 255, 0.5);
+  --glow-a1: 0 0 12px rgba(0, 229, 255, 0.5);
+  --glow-a2: 0 0 10px rgba(124, 77, 255, 0.45);
+  --glow-a3: 0 0 10px rgba(0, 255, 163, 0.4);
+  --font: 'Cascadia Code', 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  --radius: 4px;
+  --btn-radius: 4px;
+  --btn1-bg: linear-gradient(90deg, #00e5ff, #7c4dff);
+  --btn1-color: #021018;
+  --btn1-shadow: 0 6px 20px rgba(0, 229, 255, 0.3);
+  --btn1-shadow-h: 0 10px 30px rgba(0, 229, 255, 0.5);
+  --btn2-color: #00e5ff;
+  --btn2-bg: rgba(0, 229, 255, 0.08);
+  --btn2-border: rgba(0, 229, 255, 0.5);
+  --btn2-bg-h: rgba(0, 229, 255, 0.16);
+  --btn2-shadow-h: 0 6px 20px rgba(0, 229, 255, 0.25);
+  --scroll-bg: #030a10;
+  --scroll-thumb: linear-gradient(#00e5ff, #7c4dff);
+  --sel-bg: #00e5ff;
+  --sel-color: #021018;
+  --card-shadow: 0 8px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgba(0, 229, 255, 0.06);
+}
+html[data-theme="geek"] body {
+  background-size: 44px 44px, 44px 44px, 100% 100%;
+}
+html[data-theme="geek"][data-geek="dev"] {
+  --a1: #00ffa3;
+  --a2: #ffb000;
+  --line: rgba(0, 255, 163, 0.18);
+  --line2: rgba(0, 255, 163, 0.36);
+  --glow-a1: 0 0 12px rgba(0, 255, 163, 0.5);
+  --glow-a2: 0 0 10px rgba(255, 176, 0, 0.45);
+  --btn1-bg: linear-gradient(90deg, #00ffa3, #ffb000);
+  --btn2-color: #00ffa3;
+  --btn2-border: rgba(0, 255, 163, 0.5);
+  --btn2-bg: rgba(0, 255, 163, 0.08);
+  --btn2-bg-h: rgba(0, 255, 163, 0.16);
+  --sel-bg: #00ffa3;
+  --scroll-thumb: linear-gradient(#00ffa3, #ffb000);
+}
+html[data-theme="geek"][data-geek="fib"] {
+  --a1: #ffd166;
+  --a2: #00e5ff;
+  --line: rgba(255, 209, 102, 0.18);
+  --line2: rgba(255, 209, 102, 0.36);
+  --glow-a1: 0 0 12px rgba(255, 209, 102, 0.5);
+  --glow-a2: 0 0 10px rgba(0, 229, 255, 0.45);
+  --btn1-bg: linear-gradient(90deg, #ffd166, #00e5ff);
+  --btn1-color: #1a1203;
+  --btn1-shadow: 0 6px 20px rgba(255, 209, 102, 0.3);
+  --btn2-color: #ffd166;
+  --btn2-border: rgba(255, 209, 102, 0.5);
+  --btn2-bg: rgba(255, 209, 102, 0.08);
+  --btn2-bg-h: rgba(255, 209, 102, 0.16);
+  --sel-bg: #ffd166;
+  --sel-color: #1a1203;
+  --scroll-thumb: linear-gradient(#ffd166, #00e5ff);
+}
+
+/* 阴郁 / 灰蒙蒙：7-7、9-18、12-13 */
+html[data-theme="gloom"] {
+  --bg: #0b0b0d;
+  --bg-image: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(170, 174, 182, 0.07), transparent 65%),
+              linear-gradient(180deg, #0b0b0d, #070708);
+  --nav-bg: rgba(11, 11, 13, 0.9);
+  --panel: rgba(20, 20, 23, 0.85);
+  --panel2: rgba(13, 13, 15, 0.94);
+  --panel3: rgba(255, 255, 255, 0.04);
+  --text: #b9bcc2;
+  --dim: #71757d;
+  --a1: #9aa0aa;
+  --a2: #6b7078;
+  --a3: #8b8f96;
+  --green: #8f9a8f;
+  --line: rgba(180, 185, 195, 0.14);
+  --line2: rgba(180, 185, 195, 0.26);
+  --title: #d7d9de;
+  --title-glow: none;
+  --glow-a1: none;
+  --glow-a2: none;
+  --glow-a3: none;
+  --btn1-bg: linear-gradient(90deg, #7d828b, #9aa0aa);
+  --btn1-color: #111214;
+  --btn1-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --btn1-shadow-h: 0 10px 26px rgba(0, 0, 0, 0.6);
+  --btn2-color: #aeb2b9;
+  --btn2-bg: rgba(255, 255, 255, 0.04);
+  --btn2-border: rgba(180, 185, 195, 0.3);
+  --btn2-bg-h: rgba(255, 255, 255, 0.08);
+  --btn2-shadow-h: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --card-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  --scroll-bg: #0b0b0d;
+  --scroll-thumb: #5a5e66;
+  --sel-bg: #6b7078;
+  --sel-color: #f0f0f2;
+}
+
+/* 跨年 / 新年水印 */
+html[data-theme="nye"] {
+  --bg: #04050c;
+  --bg-image: radial-gradient(ellipse 70% 50% at 50% -10%, rgba(255, 209, 102, 0.16), transparent 60%),
+              radial-gradient(ellipse 55% 40% at 15% 110%, rgba(122, 162, 255, 0.14), transparent 65%);
+  --nav-bg: rgba(4, 5, 12, 0.88);
+  --panel: rgba(12, 15, 30, 0.84);
+  --panel2: rgba(8, 10, 20, 0.94);
+  --panel3: rgba(255, 209, 102, 0.06);
+  --text: #dfe4f2;
+  --dim: #7f89a6;
+  --a1: #ffd166;
+  --a2: #7aa2ff;
+  --a3: #9ad0ff;
+  --line: rgba(255, 209, 102, 0.18);
+  --line2: rgba(255, 209, 102, 0.34);
+  --title: #fff8e6;
+  --title-glow: 0 0 20px rgba(255, 209, 102, 0.45);
+  --glow-a1: 0 0 12px rgba(255, 209, 102, 0.5);
+  --glow-a2: 0 0 10px rgba(122, 162, 255, 0.45);
+  --glow-a3: 0 0 10px rgba(154, 208, 255, 0.4);
+  --btn1-bg: linear-gradient(90deg, #ffd166, #7aa2ff);
+  --btn1-color: #0a0d1a;
+  --btn1-shadow: 0 6px 20px rgba(255, 209, 102, 0.3);
+  --btn1-shadow-h: 0 10px 30px rgba(122, 162, 255, 0.45);
+  --btn2-color: #ffd166;
+  --btn2-bg: rgba(255, 209, 102, 0.08);
+  --btn2-border: rgba(255, 209, 102, 0.5);
+  --btn2-bg-h: rgba(255, 209, 102, 0.16);
+  --btn2-shadow-h: 0 6px 20px rgba(255, 209, 102, 0.25);
+  --scroll-bg: #06070f;
+  --scroll-thumb: linear-gradient(#ffd166, #7aa2ff);
+  --sel-bg: #ffd166;
+  --sel-color: #0a0d1a;
+}
+
+html[data-theme="newyear"] {
+  --bg: #1a0607;
+  --bg-image: radial-gradient(ellipse 70% 50% at 50% -10%, rgba(255, 204, 51, 0.24), transparent 60%),
+              radial-gradient(ellipse 55% 40% at 12% 110%, rgba(255, 90, 90, 0.2), transparent 65%);
+  --nav-bg: rgba(26, 6, 7, 0.88);
+  --panel: rgba(40, 12, 13, 0.84);
+  --panel2: rgba(30, 8, 9, 0.93);
+  --panel3: rgba(255, 204, 51, 0.08);
+  --text: #fbe7e7;
+  --dim: #c79a95;
+  --a1: #ffcc33;
+  --a2: #ff5a5a;
+  --a3: #ff8fab;
+  --line: rgba(255, 204, 51, 0.2);
+  --line2: rgba(255, 204, 51, 0.38);
+  --title: #fffaf0;
+  --title-glow: 0 0 22px rgba(255, 204, 51, 0.5);
+  --glow-a1: 0 0 12px rgba(255, 204, 51, 0.55);
+  --glow-a2: 0 0 10px rgba(255, 90, 90, 0.5);
+  --glow-a3: 0 0 10px rgba(255, 143, 171, 0.45);
+  --btn1-bg: linear-gradient(90deg, #ff5a5a, #ffcc33);
+  --btn1-color: #2a0505;
+  --btn1-shadow: 0 6px 20px rgba(255, 90, 90, 0.35);
+  --btn1-shadow-h: 0 10px 30px rgba(255, 204, 51, 0.45);
+  --btn2-color: #ffcc33;
+  --btn2-bg: rgba(255, 90, 90, 0.08);
+  --btn2-border: rgba(255, 90, 90, 0.5);
+  --btn2-bg-h: rgba(255, 90, 90, 0.18);
+  --btn2-shadow-h: 0 6px 20px rgba(255, 90, 90, 0.25);
+  --scroll-bg: #1a0607;
+  --scroll-thumb: linear-gradient(#ff5a5a, #ffcc33);
+  --sel-bg: #ffcc33;
+  --sel-color: #2a0505;
+}
+
+/* 跨年 / 新年大字水印 */
+html[data-theme="nye"] body::after,
+html[data-theme="newyear"] body::after {
+  position: fixed;
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%);
+  font-size: clamp(1.8rem, 8vw, 5.5rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}
+html[data-theme="nye"] body::after {
+  content: "Goodbye " attr(data-egg-year);
+  color: rgba(255, 209, 102, 0.5);
+  text-shadow: 0 0 36px rgba(255, 209, 102, 0.28);
+}
+html[data-theme="newyear"] body::after {
+  content: "Hi " attr(data-egg-year);
+  color: rgba(255, 90, 90, 0.55);
+  text-shadow: 0 0 36px rgba(255, 90, 90, 0.3);
+}
+
+/* 愚人节：鼠标变成小丑 */
+html.egg-clown,
+html.egg-clown * {
+  cursor: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Ctext y='28' font-size='28'%3E%F0%9F%A4%A1%3C/text%3E%3C/svg%3E") 16 16, auto !important;
+}

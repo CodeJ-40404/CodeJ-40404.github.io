@@ -10,6 +10,7 @@
   (function(){
     try {
       var t = localStorage.getItem('codej-theme') || 'cyber';
+      if (['modern', 'star', 'cyber', 'glass', 'pixel'].indexOf(t) < 0) t = 'cyber';
       document.documentElement.setAttribute('data-theme', t);
     } catch(e){}
   })();
@@ -676,20 +677,33 @@
   </footer>
 </div>
 
+<script src="easter-eggs.js"></script>
 <script>
 /* ================= 主题 ================= */
-var THEMES = [
+var BASE_THEMES = [
   { id: 'modern', name: 'MODERN', icon: 'fa-feather' },
   { id: 'star',   name: 'STAR',   icon: 'fa-star' },
   { id: 'cyber',  name: 'CYBER',  icon: 'fa-bolt' },
   { id: 'glass',  name: 'GLASS',  icon: 'fa-droplet' },
   { id: 'pixel',  name: '8BIT',   icon: 'fa-terminal' }
 ];
+/* 日期彩蛋主题只在当天加入轮换列表 */
+var EGG_THEMES = (window.CodejEggs && window.CodejEggs.eggs) || [];
+var THEMES = BASE_THEMES.concat(EGG_THEMES);
 var themeBtn = document.getElementById('theme-toggle');
 function currentTheme() { return document.documentElement.dataset.theme || 'cyber'; }
 function applyTheme(id) {
   document.documentElement.dataset.theme = id;
   try { localStorage.setItem('codej-theme', id); } catch(e) {}
+  var egg = EGG_THEMES.filter(function(x){ return x.id === id; })[0];
+  if (egg) {
+    document.documentElement.setAttribute('data-egg-theme', id);
+    if (egg.variant) document.documentElement.setAttribute('data-geek', egg.variant);
+    else document.documentElement.removeAttribute('data-geek');
+  } else {
+    document.documentElement.removeAttribute('data-egg-theme');
+    document.documentElement.removeAttribute('data-geek');
+  }
   var t = THEMES.filter(function(x){ return x.id === id; })[0];
   if (themeBtn && t) {
     themeBtn.innerHTML = '<i class="fas ' + t.icon + '"></i> ' + t.name;
@@ -704,7 +718,12 @@ if (themeBtn) {
     applyTheme(THEMES[(i + 1) % THEMES.length].id);
   });
 }
-applyTheme(currentTheme());
+(function(){
+  var saved = null;
+  try { saved = localStorage.getItem('codej-theme'); } catch(e) {}
+  var valid = THEMES.some(function(t){ return t.id === saved; });
+  applyTheme(valid ? saved : 'cyber');
+})();
 
 /* ================= Issue 模板链接 ================= */
 document.querySelectorAll('[data-issue-title]').forEach(function (a) {
