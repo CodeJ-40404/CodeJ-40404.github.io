@@ -711,7 +711,7 @@
       var head = document.createElement('div');
       head.className = 'note-author';
       var author = document.createElement('span');
-      author.textContent = n.author || '匿名';
+      author.textContent = maskText(n.author || '匿名');
       head.appendChild(author);
       if (n.locked) {
         var lock = document.createElement('i');
@@ -790,7 +790,7 @@
       if (!raw) { toast('内容不能为空'); return; }
 
       var body = {
-        author: author.slice(0, 20),
+        author: maskText(author).slice(0, 20),
         content: maskText(stripImages(raw)).slice(0, 1000),
         color: color
       };
@@ -812,6 +812,10 @@
           toast('已经贴到墙上了');
         })
         .catch(function (err) {
+          if (String(err && err.message).indexOf('IP_BANNED') >= 0) {
+            location.replace('fanxing.html');
+            return;
+          }
           console.warn('[wall] 发帖失败', err);
           toast('贴纸条失败，请稍后再试');
         })
@@ -824,7 +828,7 @@
     /* ---------- 详情 ---------- */
     function openDetail(n) {
       current = n;
-      document.getElementById('d-author').textContent = n.author || '匿名';
+      document.getElementById('d-author').textContent = maskText(n.author || '匿名');
       document.getElementById('d-time').textContent = fmt(n.created_at) + (n.updated_at ? ' · 已编辑' : '');
       document.getElementById('d-lock').hidden = !n.locked;
       document.getElementById('d-body').innerHTML = renderMarkdown(n.content);
@@ -875,8 +879,8 @@
 
         var av = document.createElement('div');
         av.className = 'reply-av';
-        av.textContent = String(r.author || '?').trim().charAt(0).toUpperCase();
-        av.style.background = 'hsl(' + hue(r.author) + ', 62%, 42%)';
+        av.textContent = String(maskText(r.author || '?')).trim().charAt(0).toUpperCase();
+        av.style.background = 'hsl(' + hue(maskText(r.author)) + ', 62%, 42%)';
 
         var main = document.createElement('div');
         main.className = 'reply-main';
@@ -884,7 +888,7 @@
         head.className = 'reply-head';
         var name = document.createElement('span');
         name.className = 'reply-name';
-        name.textContent = r.author || '匿名';
+        name.textContent = maskText(r.author || '匿名');
         var time = document.createElement('span');
         time.className = 'reply-time';
         time.textContent = fmt(r.created_at);
@@ -916,7 +920,7 @@
         method: 'POST',
         body: JSON.stringify({
           post_id: current.id,
-          author: author.slice(0, 20),
+          author: maskText(author).slice(0, 20),
           content: maskText(raw).slice(0, 500)
         })
       }).then(function (rows) {
@@ -926,6 +930,10 @@
         renderReplies();
         updateReplyCount(current.id, replyItems.length);
       }).catch(function (err) {
+        if (String(err && err.message).indexOf('IP_BANNED') >= 0) {
+          location.replace('fanxing.html');
+          return;
+        }
         console.warn('[wall] 回复失败', err);
         toast('回复失败，请稍后再试');
       }).then(function () { btn.disabled = false; });

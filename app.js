@@ -8,6 +8,26 @@
   var root = document.documentElement;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ================= IP 封禁检查 ================= */
+  (function ipGuard() {
+    if (location.pathname.indexOf('fanxing') >= 0) return;
+    var pw = '';
+    try { pw = sessionStorage.getItem('codej-wall-pw') || ''; } catch (e) {}
+    fetch('https://mycivwimtxuimoinldbs.supabase.co/rest/v1/rpc/ip_ban_check', {
+      method: 'POST',
+      headers: {
+        'apikey': 'sb_publishable_3amXrW3GqBUB677QUX5kFQ_JckiFWHn',
+        'Authorization': 'Bearer sb_publishable_3amXrW3GqBUB677QUX5kFQ_JckiFWHn',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ pw: pw })
+    }).then(function (r) { return r.ok ? r.json() : false; })
+      .then(function (banned) {
+        if (banned === true) location.replace('fanxing.html');
+      })
+      .catch(function () {});
+  })();
+
   /* ================= 主题管理 ================= */
   var BASE_THEMES = [
     { id: 'modern', name: 'MODERN', icon: 'fa-feather' },
@@ -1897,6 +1917,197 @@
       });
     }
 
+    /* ---------- 后台：评论 / IP 管理 ---------- */
+    var SB_URL = 'https://mycivwimtxuimoinldbs.supabase.co';
+    var SB_KEY = 'sb_publishable_3amXrW3GqBUB677QUX5kFQ_JckiFWHn';
+    var adminPw = '';
+
+    function adminApi(path, body) {
+      return fetch(SB_URL + path, {
+        method: 'POST',
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body || {})
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+    }
+
+    function admTime(iso) {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      var p = function (n) { return n < 10 ? '0' + n : String(n); };
+      return (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+
+    function admEmpty(box, text) {
+      box.textContent = '';
+      var p = document.createElement('p');
+      p.className = 'adm-empty';
+      p.textContent = text;
+      box.appendChild(p);
+    }
+
+    function admRow(ip, note, time, actionText, onAction) {
+      var row = document.createElement('div');
+      row.className = 'adm-row';
+      var info = document.createElement('div');
+      info.className = 'adm-info';
+      var ipEl = document.createElement('b');
+      ipEl.className = 'adm-ip';
+      ipEl.textContent = ip;
+      info.appendChild(ipEl);
+      var meta = document.createElement('span');
+      meta.className = 'adm-time';
+      meta.textContent = (note ? note + ' · ' : '') + (time || '');
+      info.appendChild(meta);
+      var act = document.createElement('button');
+      act.type = 'button';
+      act.className = 'adm-act';
+      act.textContent = actionText;
+      act.addEventListener('click', onAction);
+      row.appendChild(info);
+      row.appendChild(act);
+      return row;
+    }
+
+    function openAdminPanel(btn) {
+      openPanel(btn,
+        '<div class="dock-panel-title"><span><i class="fas fa-user-shield"></i> 管理后台</span>' +
+        '<button class="dock-x" type="button" data-close>✕</button></div>' +
+        '<div id="adm-login">' +
+          '<p class="dock-hint">管理评论删除与访客 IP 封禁，需要作者密码。</p>' +
+          '<input class="adm-input" id="adm-pw" type="password" placeholder="作者密码" autocomplete="current-password">' +
+          '<p class="adm-msg" id="adm-login-msg"></p>' +
+          '<div class="dock-actions"><button class="dock-act primary" type="button" id="adm-enter">进入后台</button></div>' +
+        '</div>' +
+        '<div id="adm-main" hidden>' +
+          '<p class="dock-hint">封禁后该 IP 无法发表评论、犇墙和回复，访问站点会被跳转到拒绝页面。请勿封禁自己的 IP。</p>' +
+          '<div class="adm-add">' +
+            '<input class="adm-input" id="adm-ip" placeholder="IP 地址，例如 1.2.3.4">' +
+            '<input class="adm-input" id="adm-note" placeholder="备注（可选）" maxlength="100">' +
+            '<button class="dock-act primary" type="button" id="adm-ban">封禁此 IP</button>' +
+          '</div>' +
+          '<p class="adm-msg" id="adm-msg"></p>' +
+          '<div class="adm-sec"><h5>已封禁 <span id="adm-ban-count"></span></h5><div class="adm-list" id="adm-bans"></div></div>' +
+          '<div class="adm-sec"><h5>最近活动 IP</h5><div class="adm-list" id="adm-logs"></div></div>' +
+          '<div class="dock-actions"><button class="dock-act" type="button" id="adm-refresh">刷新</button></div>' +
+        '</div>');
+      if (panel.hidden) return;
+
+      var loginBox = document.getElementById('adm-login');
+      var mainBox = document.getElementById('adm-main');
+      var pwInput = document.getElementById('adm-pw');
+      var loginMsg = document.getElementById('adm-login-msg');
+      var msg = document.getElementById('adm-msg');
+      var bansBox = document.getElementById('adm-bans');
+      var logsBox = document.getElementById('adm-logs');
+      var ipInput = document.getElementById('adm-ip');
+      var noteInput = document.getElementById('adm-note');
+
+      function render(data) {
+        var bans = data.bans || [];
+        var logs = data.logs || [];
+        document.getElementById('adm-ban-count').textContent = bans.length ? '(' + bans.length + ')' : '';
+        bansBox.textContent = '';
+        if (!bans.length) {
+          admEmpty(bansBox, '还没有封禁任何 IP');
+        } else {
+          bans.forEach(function (b) {
+            bansBox.appendChild(admRow(b.ip, b.note, admTime(b.created_at), '解封', function () {
+              adminApi('/rest/v1/rpc/ip_ban_remove', { pw: adminPw, target_ip: b.ip })
+                .then(function (res) {
+                  if (res && res.ok) { msg.textContent = '已解封 ' + b.ip; refresh(); }
+                  else msg.textContent = '操作失败，密码可能已失效';
+                })
+                .catch(function () { msg.textContent = '操作失败，请稍后重试'; });
+            }));
+          });
+        }
+
+        logsBox.textContent = '';
+        var seen = {};
+        var rows = [];
+        logs.forEach(function (l) {
+          if (seen[l.ip]) return;
+          seen[l.ip] = 1;
+          rows.push(l);
+        });
+        if (!rows.length) {
+          admEmpty(logsBox, '暂无记录');
+        } else {
+          rows.slice(0, 40).forEach(function (l) {
+            var label = l.action === 'comments' ? '评论' : (l.action === 'wall_posts' ? '犇墙' : '回复');
+            logsBox.appendChild(admRow(l.ip, label, admTime(l.created_at), '封禁', function () {
+              adminApi('/rest/v1/rpc/ip_ban_add', { pw: adminPw, target_ip: l.ip, note: label })
+                .then(function (res) {
+                  if (res && res.ok) { msg.textContent = '已封禁 ' + l.ip; refresh(); }
+                  else msg.textContent = '操作失败，密码可能已失效';
+                })
+                .catch(function () { msg.textContent = '操作失败，请稍后重试'; });
+            }));
+          });
+        }
+      }
+
+      function refresh() {
+        adminApi('/rest/v1/rpc/ip_admin_list', { pw: adminPw })
+          .then(function (res) {
+            if (res && res.ok) render(res);
+            else msg.textContent = '密码已失效，请重新进入';
+          })
+          .catch(function () { msg.textContent = '加载失败，请稍后重试'; });
+      }
+
+      function enter() {
+        var pw = pwInput.value.trim();
+        if (!pw) { loginMsg.textContent = '请输入作者密码'; return; }
+        var enterBtn = document.getElementById('adm-enter');
+        enterBtn.disabled = true;
+        loginMsg.textContent = '验证中...';
+        adminApi('/rest/v1/rpc/ip_admin_list', { pw: pw })
+          .then(function (res) {
+            if (!res || !res.ok) {
+              loginMsg.textContent = '密码不正确';
+              return;
+            }
+            adminPw = pw;
+            try { sessionStorage.setItem('codej-wall-pw', pw); } catch (e) {}
+            loginBox.hidden = true;
+            mainBox.hidden = false;
+            render(res);
+          })
+          .catch(function () { loginMsg.textContent = '验证失败，请稍后重试'; })
+          .then(function () { enterBtn.disabled = false; });
+      }
+
+      document.getElementById('adm-enter').addEventListener('click', enter);
+      pwInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') enter(); });
+      document.getElementById('adm-ban').addEventListener('click', function () {
+        var ip = ipInput.value.trim();
+        if (!ip) { msg.textContent = '请输入要封禁的 IP'; ipInput.focus(); return; }
+        adminApi('/rest/v1/rpc/ip_ban_add', { pw: adminPw, target_ip: ip, note: noteInput.value.trim() })
+          .then(function (res) {
+            if (res && res.ok) {
+              msg.textContent = '已封禁 ' + res.ip;
+              ipInput.value = '';
+              noteInput.value = '';
+              refresh();
+            } else if (res && res.error === 'ip') {
+              msg.textContent = 'IP 格式不正确';
+            } else {
+              msg.textContent = '操作失败，密码可能已失效';
+            }
+          })
+          .catch(function () { msg.textContent = '操作失败，请稍后重试'; });
+      });
+      document.getElementById('adm-refresh').addEventListener('click', refresh);
+    }
+
     /* ---------- 工具入口 ---------- */
     items.forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1908,7 +2119,8 @@
           return;
         }
         if (tool === 'bg') { openBgPanel(btn); return; }
-        if (tool === 'style') { openStylePanel(btn); }
+        if (tool === 'style') { openStylePanel(btn); return; }
+        if (tool === 'admin') { openAdminPanel(btn); }
       });
     });
   })();

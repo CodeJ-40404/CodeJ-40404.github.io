@@ -91,10 +91,11 @@
     var wrap = document.createElement('div');
     wrap.className = 'cm-item';
 
+    var shownName = maskText(item.name || '匿名');
     var av = document.createElement('div');
     av.className = 'cm-av';
-    av.textContent = String(item.name || '?').trim().charAt(0).toUpperCase();
-    av.style.background = 'hsl(' + hue(item.name) + ', 62%, 42%)';
+    av.textContent = shownName.trim().charAt(0).toUpperCase() || '?';
+    av.style.background = 'hsl(' + hue(shownName) + ', 62%, 42%)';
 
     var main = document.createElement('div');
     main.className = 'cm-main';
@@ -103,12 +104,19 @@
     head.className = 'cm-item-head';
     var name = document.createElement('span');
     name.className = 'cm-name';
-    name.textContent = item.name || '匿名';
+    name.textContent = shownName;
     var time = document.createElement('span');
     time.className = 'cm-time';
     time.textContent = fmt(item.created_at);
     head.appendChild(name);
     head.appendChild(time);
+
+    var del = document.createElement('button');
+    del.className = 'cm-del';
+    del.type = 'button';
+    del.textContent = '删除';
+    del.addEventListener('click', function () { askDelete(item); });
+    head.appendChild(del);
 
     var text = document.createElement('p');
     text.className = 'cm-text';
@@ -120,6 +128,90 @@
     wrap.appendChild(av);
     wrap.appendChild(main);
     return wrap;
+  }
+
+  /* ---------- 作者密码删除 ---------- */
+  var pwdMask = null, pwdInput = null, pwdErr = null, pwdOk = null, pwdTarget = null;
+
+  function ensurePwdModal() {
+    if (pwdMask) return;
+    pwdMask = document.createElement('div');
+    pwdMask.className = 'cm-modal';
+    pwdMask.hidden = true;
+    pwdMask.innerHTML =
+      '<div class="cm-modal-box">' +
+        '<h4>删除评论</h4>' +
+        '<p>请输入作者密码，验证通过后删除这条评论。</p>' +
+        '<input class="cm-modal-input" type="password" placeholder="作者密码" autocomplete="current-password">' +
+        '<p class="cm-modal-err"></p>' +
+        '<div class="cm-modal-actions">' +
+          '<button class="cm-modal-btn" type="button" data-cancel>取消</button>' +
+          '<button class="cm-modal-btn danger" type="button" data-ok>删除</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(pwdMask);
+    pwdInput = pwdMask.querySelector('.cm-modal-input');
+    pwdErr = pwdMask.querySelector('.cm-modal-err');
+    pwdOk = pwdMask.querySelector('[data-ok]');
+
+    pwdMask.querySelector('[data-cancel]').addEventListener('click', closePwdModal);
+    pwdMask.addEventListener('click', function (e) {
+      if (e.target === pwdMask) closePwdModal();
+    });
+    pwdInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') submitPwdDelete();
+      if (e.key === 'Escape') closePwdModal();
+    });
+    pwdOk.addEventListener('click', submitPwdDelete);
+  }
+
+  function closePwdModal() {
+    if (!pwdMask) return;
+    pwdMask.hidden = true;
+    pwdTarget = null;
+    pwdOk.disabled = false;
+    pwdOk.textContent = '删除';
+  }
+
+  function submitPwdDelete() {
+    if (!pwdTarget || pwdOk.disabled) return;
+    var pw = pwdInput.value.trim();
+    if (!pw) { pwdErr.textContent = '请输入密码'; pwdInput.focus(); return; }
+    pwdOk.disabled = true;
+    pwdOk.textContent = '删除中...';
+    pwdErr.textContent = '';
+    var target = pwdTarget;
+    api('/rest/v1/rpc/comment_delete', {
+      method: 'POST',
+      body: JSON.stringify({ pw: pw, cid: target.id })
+    }).then(function (res) {
+      if (res && res.ok) {
+        items = items.filter(function (x) { return String(x.id) !== String(target.id); });
+        closePwdModal();
+        renderList();
+        toast('评论已删除');
+      } else {
+        pwdErr.textContent = '密码不正确';
+        pwdOk.disabled = false;
+        pwdOk.textContent = '删除';
+      }
+    }).catch(function (err) {
+      console.warn('[comments] 删除失败', err);
+      pwdErr.textContent = '删除失败，请稍后重试';
+      pwdOk.disabled = false;
+      pwdOk.textContent = '删除';
+    });
+  }
+
+  function askDelete(item) {
+    ensurePwdModal();
+    pwdTarget = item;
+    pwdInput.value = '';
+    pwdErr.textContent = '';
+    pwdOk.disabled = false;
+    pwdOk.textContent = '删除';
+    pwdMask.hidden = false;
+    setTimeout(function () { pwdInput.focus(); }, 30);
   }
 
   function setTip(text, isError) {
@@ -170,7 +262,7 @@
       var masked = window.CommentFilter ? window.CommentFilter.mask(raw) : { text: raw, hits: 0 };
       var payload = {
         post_slug: slug,
-        name: name.slice(0, 24),
+        name: maskText(name).slice(0, 24),
         content: masked.text.slice(0, 500)
       };
 
@@ -197,6 +289,10 @@
         renderList();
         toast(masked.hits ? '已发表（自动屏蔽 ' + masked.hits + ' 处）' : '已发表');
       }).catch(function (err) {
+        if (String(err && err.message).indexOf('IP_BANNED') >= 0) {
+          location.replace('fanxing.html');
+          return;
+        }
         console.warn('[comments] 发表失败', err);
         toast('发表失败，请稍后再试');
       }).then(function () {

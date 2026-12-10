@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="cyber">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>禁止发言 // BANNED</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  .ban-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.2rem;
+  }
+  .ban-card {
+    width: 100%;
+    max-width: 560px;
+    padding: 3rem 2rem;
+    text-align: center;
+    border: 1px solid var(--line2);
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: var(--card-shadow), 0 0 40px var(--line);
+  }
+  .ban-icon {
+    font-size: 3.6rem;
+    line-height: 1;
+    margin-bottom: 1.2rem;
+    filter: drop-shadow(0 0 18px rgba(255, 42, 109, 0.5));
+  }
+  .ban-card h1 {
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    color: var(--a1);
+    text-shadow: var(--glow-a1);
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+  }
+  .ban-main {
+    font-size: 1.05rem;
+    color: var(--a2);
+    text-shadow: var(--glow-a2);
+    letter-spacing: 1px;
+    margin-bottom: .8rem;
+  }
+  .ban-sub {
+    font-size: .82rem;
+    color: var(--dim);
+    line-height: 1.9;
+    margin-bottom: 1.8rem;
+  }
+  .ban-link {
+    display: inline-block;
+    padding: .55rem 1.4rem;
+    border: 1px solid var(--line2);
+    border-radius: 9px;
+    color: var(--dim);
+    font-size: .78rem;
+    letter-spacing: 2px;
+    text-decoration: none;
+    transition: .2s;
+  }
+  .ban-link:hover {
+    color: var(--a1);
+    border-color: var(--a1);
+    box-shadow: 0 0 16px var(--line2);
+  }
+</style>
+</head>
+<body>
+  <main class="ban-wrap">
+    <div class="ban-card">
+      <div class="ban-icon">🚫</div>
+      <h1>恭喜你被禁止发言了！</h1>
+      <p class="ban-main">想恢复只能看运气了。</p>
+      <p class="ban-sub">该网络已被限制使用评论、犇墙与回复功能。</p>
+      <a class="ban-link" href="index.html">回主页</a>
+    </div>
+  </main>
+</body>
+</html>
