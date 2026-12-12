@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T09:03:35.527Z",
+  "updated_at": "2026-12-12T13:23:00.132Z",
   "user": {
     "login": "CodeJ-40404",
     "repos": 10,
@@ -14,23 +14,23 @@
   "langs": [
     {
       "name": "C++",
-      "pct": 58.9
+      "pct": 55.8
     },
     {
       "name": "HTML",
-      "pct": 27.9
+      "pct": 26.5
     },
     {
       "name": "JavaScript",
-      "pct": 7.9
+      "pct": 11.3
     },
     {
       "name": "CSS",
-      "pct": 3.3
+      "pct": 4.6
     },
     {
       "name": "Python",
-      "pct": 1.8
+      "pct": 1.7
     },
     {
       "name": "C",
