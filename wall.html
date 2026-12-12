@@ -208,6 +208,33 @@
       color: var(--dim);
     }
 
+    /* ---------- 整墙锁定 ---------- */
+    .wall-lock-screen { padding: 3.4rem 1rem; }
+    .wall-lock-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .75rem;
+      text-align: center;
+    }
+    .wall-lock-card > i {
+      font-size: 2.1rem;
+      color: var(--a2);
+      text-shadow: var(--glow-a1);
+    }
+    .wall-lock-card h2 {
+      font-size: 1.05rem;
+      letter-spacing: .25em;
+      color: var(--title);
+    }
+    .wall-lock-card p {
+      max-width: 27rem;
+      font-size: .78rem;
+      line-height: 1.8;
+      color: var(--dim);
+    }
+    .wall-lock-card .wall-btn { margin-top: .4rem; }
+
     /* ---------- 弹层 ---------- */
     .wall-mask {
       position: fixed;
@@ -454,6 +481,9 @@
       <button class="wall-btn" id="wall-refresh" type="button">
         <i class="fas fa-rotate-right"></i> 刷新
       </button>
+      <button class="wall-btn" id="wall-lock" type="button">
+        <i class="fas fa-lock"></i> 锁定整墙
+      </button>
     </div>
 
     <div class="wall-board">
@@ -545,7 +575,7 @@
         <button class="wall-x pwd-cancel" type="button" aria-label="关闭">×</button>
       </div>
       <p style="font-size:.74rem;line-height:1.7;color:var(--dim);margin-bottom:.7rem;">
-        请输入作者密码以使用编辑 / 锁定 / 删除。验证通过后本次会话内不再重复输入。
+        请输入作者密码以使用编辑 / 锁定 / 删除，或锁定整面墙。验证通过后本次会话内不再重复输入。
       </p>
       <input class="wall-input" id="pwd-input" type="password" autocomplete="current-password" placeholder="作者密码">
       <p style="font-size:.7rem;color:#ff6b81;min-height:1.2em;margin-top:.4rem;" id="pwd-err"></p>
@@ -569,6 +599,7 @@
     var SUPABASE_ANON_KEY = 'sb_publishable_3amXrW3GqBUB677QUX5kFQ_JckiFWHn';
     var PWD_KEY = 'codej-wall-pw';
     var AUTHOR_KEY = 'codej-wall-author';
+    var LOCK_AUTHOR = '__WALL_LOCK__';
 
     var COLORS = [
       { id: 'yellow', bg: '#fdf3b8' },
@@ -584,6 +615,8 @@
     var current = null;
     var color = 'yellow';
     var replyItems = [];
+    var lockRows = [];
+    var locked = false;
 
     /* ---------- 工具 ---------- */
     function api(path, options) {
@@ -664,13 +697,18 @@
     /* ---------- 加载 ---------- */
     function load() {
       stateEl.hidden = false;
+      stateEl.className = 'wall-loading';
       stateEl.textContent = '正在加载墙上的纸条 ...';
       grid.textContent = '';
       api('/rest/v1/wall_posts?select=id,author,content,color,locked,created_at,updated_at,wall_replies(count)' +
           '&order=created_at.desc&limit=200')
         .then(function (rows) {
-          notes = Array.isArray(rows) ? rows : [];
+          var all = Array.isArray(rows) ? rows : [];
+          lockRows = all.filter(isLockRow);
+          notes = all.filter(function (n) { return !isLockRow(n); });
+          locked = lockRows.length > 0;
           stateEl.hidden = true;
+          syncLockUI();
           renderNotes();
         })
         .catch(function (err) {
@@ -687,6 +725,7 @@
 
     function renderNotes() {
       grid.textContent = '';
+      if (locked) { renderLockScreen(); return; }
       stateEl.hidden = true;
       if (!notes.length) {
         stateEl.hidden = false;
@@ -741,6 +780,92 @@
     function noteBg(c) {
       for (var i = 0; i < COLORS.length; i++) if (COLORS[i].id === c) return COLORS[i].bg;
       return COLORS[0].bg;
+    }
+
+    /* ---------- 整墙锁定 ---------- */
+    function isLockRow(n) {
+      return !!n && String(n.author || '').trim() === LOCK_AUTHOR;
+    }
+
+    function syncLockUI() {
+      var lockBtn = document.getElementById('wall-lock');
+      lockBtn.innerHTML = locked
+        ? '<i class="fas fa-lock-open"></i> 解锁整墙'
+        : '<i class="fas fa-lock"></i> 锁定整墙';
+      document.getElementById('wall-new').hidden = locked;
+    }
+
+    function renderLockScreen() {
+      stateEl.hidden = false;
+      stateEl.className = 'wall-lock-screen';
+      stateEl.textContent = '';
+
+      var card = document.createElement('div');
+      card.className = 'wall-lock-card';
+
+      var icon = document.createElement('i');
+      icon.className = 'fas fa-lock';
+
+      var title = document.createElement('h2');
+      title.textContent = '墙面已锁定';
+
+      var desc = document.createElement('p');
+      desc.textContent = '管理员已关闭犇墙，纸条与回复暂不可用。输入作者密码即可恢复。';
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wall-btn wall-btn-main';
+      btn.innerHTML = '<i class="fas fa-key"></i> 输入密码解锁';
+      btn.addEventListener('click', unlockWall);
+
+      card.appendChild(icon);
+      card.appendChild(title);
+      card.appendChild(desc);
+      card.appendChild(btn);
+      stateEl.appendChild(card);
+    }
+
+    function lockWall() {
+      requirePassword().then(function (pw) {
+        if (!pw) return;
+        var btn = document.getElementById('wall-lock');
+        btn.disabled = true;
+        api('/rest/v1/wall_posts', {
+          method: 'POST',
+          body: JSON.stringify({ author: LOCK_AUTHOR, content: '墙面已锁定', color: 'yellow' })
+        }).then(function () {
+          toast('墙面已锁定');
+          load();
+        }).catch(function (err) {
+          console.warn('[wall] 锁定失败', err);
+          toast('锁定失败，请稍后再试');
+        }).then(function () {
+          btn.disabled = false;
+        });
+      });
+    }
+
+    function unlockWall() {
+      requirePassword().then(function (pw) {
+        if (!pw) return;
+        var tasks = lockRows.map(function (r) {
+          return rpc('wall_delete_post', { pw: pw, pid: r.id }).then(function (res) {
+            if (res !== true) throw new Error('REJECTED');
+          });
+        });
+        Promise.all(tasks).then(function () {
+          toast('已解锁');
+          load();
+        }).catch(function (err) {
+          console.warn('[wall] 解锁失败', err);
+          if (String(err && err.message).indexOf('REJECTED') >= 0) {
+            clearPwd();
+            toast('密码校验失败');
+          } else {
+            toast('解锁失败，请稍后再试');
+          }
+        });
+      });
     }
 
     /* ---------- 发帖 ---------- */
@@ -1177,6 +1302,9 @@
       initDetail();
       document.getElementById('wall-new').addEventListener('click', function () { open('composer'); });
       document.getElementById('wall-refresh').addEventListener('click', load);
+      document.getElementById('wall-lock').addEventListener('click', function () {
+        if (locked) unlockWall(); else lockWall();
+      });
 
       if (window.CommentFilter) {
         window.CommentFilter.load().then(load, load);
