@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="540" viewBox="0 0 720 540">
+<rect x="0" y="0" width="720" height="540" fill="#ffffff"></rect>
+<path d="M128.24,470.31 L662.4,376.123 L57.6,69.69 Z" fill="rgba(18,51,255,0.06)" fill-opacity="1" stroke="none"></path>
+<line x1="128.24" y1="470.31" x2="662.4" y2="376.123" stroke="#1a1a1a" stroke-width="1.2" stroke-opacity="1" stroke-linecap="round"></line>
+<line x1="662.4" y1="376.123" x2="57.6" y2="69.69" stroke="#1a1a1a" stroke-width="1.2" stroke-opacity="1" stroke-linecap="round"></line>
+<line x1="57.6" y1="69.69" x2="128.24" y2="470.31" stroke="#1233FF" stroke-width="2" stroke-opacity="1" stroke-linecap="round"></line>
+<line x1="662.4" y1="376.123" x2="360" y2="222.907" stroke="#1a1a1a" stroke-width="1.2" stroke-opacity="1" stroke-linecap="round"></line>
+<line x1="360" y1="222.907" x2="57.6" y2="69.69" stroke="#1a1a1a" stroke-width="1.2" stroke-opacity="1" stroke-linecap="round"></line>
+<circle cx="128.24" cy="470.31" r="1.75" fill="#1a1a1a" fill-opacity="1"></circle>
+<circle cx="662.4" cy="376.123" r="1.75" fill="#1a1a1a" fill-opacity="1"></circle>
+<circle cx="57.6" cy="69.69" r="1.75" fill="#1a1a1a" fill-opacity="1"></circle>
+<circle cx="360" cy="222.907" r="1.75" fill="#1a1a1a" fill-opacity="1"></circle>
+<circle cx="275.328" cy="180.006" r="1.75" fill="#1a1a1a" fill-opacity="1"></circle>
+<circle cx="316.8" cy="201.019" r="1.75" fill="#1a1a1a" fill-opacity="1"></circle>
+<path d="M126.156,458.492 L137.974,456.408 L140.058,468.226" fill="none" stroke="#1a1a1a" stroke-width="1.2"></path>
+<line x1="509.392" y1="303.083" x2="513.008" y2="295.947" stroke="#1a1a1a" stroke-width="1.2"></line>
+<line x1="206.992" y1="149.866" x2="210.608" y2="142.73" stroke="#1a1a1a" stroke-width="1.2"></line>
+<path d="M640.734,379.943 A22,22 0 0 1 642.775,366.18" fill="none" stroke="#1a1a1a" stroke-width="1.2"></path>
+<text x="628.768" y="371.136" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="13" fill="#333" text-anchor="middle">36.87°</text>
+<text x="119.353" y="483.797" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="15" fill="#1a1a1a" text-anchor="middle">A</text>
+<text x="675.18" y="382.505" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="15" fill="#1a1a1a" text-anchor="middle">B</text>
+<text x="48.62" y="64.29" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="15" fill="#1a1a1a" text-anchor="middle">C</text>
+<text x="371.591" y="221.021" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="15" fill="#1a1a1a" text-anchor="middle">D</text>
+<text x="271.174" y="171.688" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="15" fill="#1a1a1a" text-anchor="middle">E</text>
+<text x="320.761" y="192.637" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="15" fill="#1a1a1a" text-anchor="middle">F</text></svg>

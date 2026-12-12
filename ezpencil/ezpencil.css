@@ -1,0 +1,1221 @@
+/* ============================================================
+   EZPencil 官方主页 — 与主站主题变量共用，白色图纸作为固定品牌层
+   ============================================================ */
+
+.ezp-page {
+  --ezp-paper: #f7f9fc;
+  --ezp-ink: #16263a;
+  --ezp-ink-dim: #5b7085;
+  --ezp-line: #d9e4f0;
+  --ezp-blue: #1971c2;
+  --ezp-orange: #f08c00;
+  --ezp-code: #0a1018;
+  --ezp-max: 1160px;
+}
+
+/* ---------- 背景层 ---------- */
+.ezp-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ezp-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: 0.55;
+  -webkit-mask-image: radial-gradient(ellipse 90% 65% at 50% 22%, #000 20%, transparent 78%);
+  mask-image: radial-gradient(ellipse 90% 65% at 50% 22%, #000 20%, transparent 78%);
+}
+
+.ezp-blob {
+  position: absolute;
+  width: 56vw;
+  height: 56vw;
+  max-width: 760px;
+  max-height: 760px;
+  border-radius: 50%;
+  background: var(--a1);
+  filter: blur(130px);
+  opacity: 0.13;
+}
+
+.ezp-blob-1 { top: -24%; right: -14%; }
+.ezp-blob-2 { bottom: -30%; left: -18%; background: var(--a2); opacity: 0.1; }
+
+html[data-theme="modern"] .ezp-blob,
+html[data-theme="glass"] .ezp-blob { opacity: 0.16; }
+
+.ezp-shell {
+  width: min(var(--ezp-max), calc(100% - 2.6rem));
+  margin: 0 auto;
+}
+
+/* ---------- 导航 ---------- */
+.ezp-nav { gap: 0.7rem; }
+
+.ezp-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.ezp-brand img {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  box-shadow: 0 0 18px var(--line2);
+}
+
+.ezp-brand-word {
+  display: flex;
+  flex-direction: column;
+  color: var(--title);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.8px;
+  line-height: 1.15;
+}
+
+.ezp-brand-word em {
+  font-style: normal;
+  font-size: 0.54rem;
+  letter-spacing: 2px;
+  color: var(--dim);
+  font-weight: 400;
+}
+
+.ezp-nav-links { margin-left: auto; }
+
+.ezp-home-link {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  letter-spacing: 1.5px;
+  color: var(--dim);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: var(--btn-radius);
+  padding: 0.35rem 0.7rem;
+  transition: color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.ezp-home-link:hover {
+  color: var(--a1);
+  border-color: var(--line2);
+  box-shadow: 0 0 12px var(--line);
+}
+
+/* ---------- HERO ---------- */
+.ezp-hero {
+  position: relative;
+  z-index: 1;
+  padding: 8rem 0 0;
+}
+
+.ezp-hero-grid {
+  display: grid;
+  grid-template-columns: 1.02fr 0.98fr;
+  gap: 3.2rem;
+  align-items: center;
+  min-height: calc(100vh - 8rem);
+  padding-bottom: 1.5rem;
+}
+
+.ezp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.36rem 0.85rem;
+  border: 1px solid var(--line2);
+  background: var(--panel3);
+  color: var(--dim);
+  font-size: 0.64rem;
+  letter-spacing: 1.6px;
+  border-radius: var(--btn-radius);
+}
+
+.ezp-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+  animation: ezp-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes ezp-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.ezp-headline {
+  font-size: clamp(2.35rem, 5.2vw, 4.1rem);
+  line-height: 1.1;
+  letter-spacing: -1px;
+  color: var(--title);
+  text-shadow: var(--title-glow);
+  margin: 1.25rem 0 1.1rem;
+}
+
+.ezp-grad {
+  background: linear-gradient(100deg, var(--a1) 0%, var(--a2) 62%, var(--a3) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+.ezp-sub {
+  color: var(--dim);
+  font-size: 0.92rem;
+  line-height: 1.95;
+  max-width: 34em;
+}
+
+.ezp-sub code,
+.ezp-sec-head code,
+.ezp-feature code,
+.ezp-compare-col code,
+.ezp-step code {
+  font-family: var(--font);
+  font-size: 0.88em;
+  color: var(--a1);
+  background: var(--panel3);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0.06em 0.36em;
+}
+
+.ezp-hero-actions {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin: 1.8rem 0 1.3rem;
+}
+
+.ezp-btn-lg {
+  padding: 0.85rem 1.7rem;
+  font-size: 0.88rem;
+}
+
+.ezp-hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ezp-hero-tags span {
+  font-size: 0.64rem;
+  letter-spacing: 1.2px;
+  color: var(--dim);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 0.3rem 0.7rem;
+}
+
+.ezp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+  margin-top: 2.2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  max-width: 540px;
+}
+
+.ezp-stat b {
+  display: block;
+  font-size: 1.55rem;
+  line-height: 1;
+  color: var(--a1);
+  text-shadow: var(--glow-a1);
+  font-variant-numeric: tabular-nums;
+}
+
+.ezp-stat span {
+  display: block;
+  margin-top: 0.36rem;
+  font-size: 0.56rem;
+  letter-spacing: 1.2px;
+  color: var(--dim);
+}
+
+/* ---------- 图纸舞台 ---------- */
+.ezp-hero-stage {
+  position: relative;
+  perspective: 1400px;
+}
+
+.ezp-paper {
+  position: relative;
+  background: var(--ezp-paper);
+  border: 1px solid rgba(22, 43, 68, 0.16);
+  border-radius: calc(var(--radius) + 6px);
+  overflow: hidden;
+  box-shadow:
+    0 34px 90px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+    0 0 60px var(--line);
+  transform: rotateY(-2.4deg) rotateX(1.2deg);
+  transition: transform 0.6s ease, box-shadow 0.6s ease;
+}
+
+.ezp-paper:hover {
+  transform: rotateY(0deg) rotateX(0deg) translateY(-4px);
+  box-shadow:
+    0 40px 100px rgba(0, 0, 0, 0.55),
+    0 0 70px var(--line2);
+}
+
+html[data-theme="modern"] .ezp-paper,
+html[data-theme="glass"] .ezp-paper {
+  box-shadow: 0 26px 60px rgba(30, 55, 90, 0.22), 0 0 0 1px rgba(22, 43, 68, 0.06);
+}
+
+.ezp-paper-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  background: #edf3fa;
+  border-bottom: 1px solid var(--ezp-line);
+  color: var(--ezp-ink-dim);
+  font-size: 0.62rem;
+  letter-spacing: 0.8px;
+}
+
+.ezp-dots { display: inline-flex; gap: 4px; margin-right: 0.3rem; }
+.ezp-dots i { width: 7px; height: 7px; border-radius: 50%; background: #c4d3e2; }
+.ezp-dots i:first-child { background: #ff8a80; }
+.ezp-dots i:nth-child(2) { background: #ffd479; }
+.ezp-dots i:nth-child(3) { background: #8ce99a; }
+
+.ezp-file { color: #36506a; }
+
+.ezp-live {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #2b8a3e;
+  font-size: 0.56rem;
+  letter-spacing: 1.2px;
+}
+
+.ezp-live b {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #2b8a3e;
+  box-shadow: 0 0 8px #2b8a3e;
+}
+
+.ezp-paper-body {
+  background: #fff;
+  padding: 6px 6px 0;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.ezp-paper-body svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ezp-paper-body.is-fading { opacity: 0; transform: translateY(4px); }
+
+.ezp-paper-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.55rem 0.9rem;
+  background: #fbfcfe;
+  border-top: 1px solid var(--ezp-line);
+  color: var(--ezp-ink-dim);
+  font-size: 0.58rem;
+  letter-spacing: 0.5px;
+}
+
+.ezp-foot-brand { color: #8aa0b6; letter-spacing: 1.5px; }
+
+.ezp-code-strip {
+  margin: 0.9rem 0 0;
+  padding: 0.8rem 1rem;
+  max-height: 168px;
+  overflow: auto;
+  background: rgba(7, 12, 20, 0.92);
+  border: 1px solid var(--line2);
+  border-left: 3px solid var(--a1);
+  border-radius: var(--radius);
+  font-size: 0.7rem;
+  line-height: 1.7;
+  color: #a9bdd2;
+}
+
+.ezp-code-strip code { font-family: var(--font); }
+
+.ezp-stage-badge {
+  position: absolute;
+  top: -18px;
+  right: -12px;
+  z-index: 3;
+  padding: 0.42rem 0.75rem;
+  background: var(--panel2);
+  border: 1px solid var(--line2);
+  border-radius: var(--btn-radius);
+  box-shadow: 0 0 22px var(--line);
+  color: var(--dim);
+  font-size: 0.56rem;
+  letter-spacing: 1.4px;
+}
+
+.ezp-stage-badge span { color: var(--green); font-weight: 700; }
+
+/* 语法着色（深色代码面板通用） */
+.tok-com { color: #5c7e9c; font-style: italic; }
+.tok-kw { color: #7dd3fc; }
+.tok-id { color: #ffd8a8; }
+.tok-num { color: #ffa94d; }
+.tok-str { color: #8ce99a; }
+.tok-op { color: #ff8fb1; }
+
+/* ---------- 跑马灯 ---------- */
+.ezp-marquee {
+  position: relative;
+  z-index: 1;
+  margin-top: 3rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--panel3);
+  overflow: hidden;
+}
+
+.ezp-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  width: max-content;
+  padding: 0.72rem 1rem;
+  font-size: 0.62rem;
+  letter-spacing: 2.2px;
+  color: var(--dim);
+  animation: ezp-marquee 32s linear infinite;
+}
+
+.ezp-marquee-track b { color: var(--a2); font-weight: 400; }
+
+@keyframes ezp-marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- 通用分区 ---------- */
+.ezp-section {
+  position: relative;
+  z-index: 1;
+  max-width: none;
+  margin: 0;
+  padding: 5.6rem 0;
+  scroll-margin-top: 84px;
+}
+
+.ezp-section-alt {
+  background: linear-gradient(180deg, transparent, var(--panel3) 18%, var(--panel3) 82%, transparent);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.ezp-sec-head { max-width: 760px; margin-bottom: 2.6rem; }
+.ezp-sec-head-tight { margin-bottom: 1.6rem; }
+
+.ezp-kicker {
+  font-size: 0.66rem;
+  letter-spacing: 2.6px;
+  color: var(--a2);
+}
+
+.ezp-sec-head h2 {
+  color: var(--title);
+  font-size: clamp(1.55rem, 3.2vw, 2.45rem);
+  line-height: 1.28;
+  letter-spacing: -0.5px;
+  text-shadow: var(--title-glow);
+  margin: 0.65rem 0 0.75rem;
+}
+
+.ezp-sec-head p {
+  color: var(--dim);
+  font-size: 0.88rem;
+  line-height: 1.9;
+}
+
+/* ---------- 实时演示 ---------- */
+.ezp-lab {
+  border: 1px solid var(--line2);
+  border-radius: calc(var(--radius) + 6px);
+  background: var(--panel2);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+
+.ezp-lab-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+
+.ezp-tab {
+  font-family: var(--font);
+  text-align: left;
+  padding: 0.95rem 1.05rem;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--line);
+  color: var(--dim);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.ezp-tab:last-child { border-right: 0; }
+
+.ezp-tab b {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  margin-bottom: 0.25rem;
+}
+
+.ezp-tab span {
+  display: block;
+  font-size: 0.58rem;
+  letter-spacing: 0.8px;
+  color: var(--dim);
+  opacity: 0.8;
+}
+
+.ezp-tab:hover { background: var(--panel3); color: var(--text); }
+
+.ezp-tab.is-active {
+  background: var(--panel3);
+  color: var(--a1);
+  box-shadow: inset 0 -2px 0 var(--a1);
+}
+
+.ezp-lab-body {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  min-height: 470px;
+}
+
+.ezp-lab-code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--ezp-code);
+  border-right: 1px solid var(--line);
+}
+
+.ezp-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  color: #7e96ad;
+  font-size: 0.6rem;
+  letter-spacing: 1.6px;
+}
+
+.ezp-pane-head b { color: #b9cee0; font-weight: 400; }
+
+.ezp-mini-btn {
+  font-family: var(--font);
+  font-size: 0.56rem;
+  letter-spacing: 1.4px;
+  color: #9fb6cb;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  padding: 0.22rem 0.5rem;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.ezp-mini-btn:hover { color: #e6f4ff; border-color: rgba(125, 211, 252, 0.6); }
+
+.ezp-lab-code pre {
+  flex: 1;
+  margin: 0;
+  padding: 1rem 1.15rem 1.2rem;
+  overflow: auto;
+  font-size: 0.76rem;
+  line-height: 1.8;
+  color: #cfe1f2;
+}
+
+.ezp-lab-code code { font-family: var(--font); }
+
+.ezp-lab-preview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #e8eef6;
+}
+
+.ezp-pane-light {
+  background: #f4f8fc;
+  border-bottom: 1px solid #d8e3ef;
+  color: #6b8096;
+}
+
+.ezp-render-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #2b8a3e;
+  font-size: 0.54rem;
+}
+
+.ezp-render-dot i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #2b8a3e;
+  box-shadow: 0 0 7px #2b8a3e;
+}
+
+.ezp-lab-canvas {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  min-height: 340px;
+}
+
+.ezp-lab-canvas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 520px;
+  background: #fff;
+  border: 1px solid #d7e2ee;
+  box-shadow: 0 8px 24px rgba(30, 60, 100, 0.1);
+}
+
+.ezp-lab-canvas svg.fade-in { animation: ezp-svg-in 0.4s ease both; }
+
+@keyframes ezp-svg-in {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.ezp-lab-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.66rem;
+  color: var(--dim);
+}
+
+.ezp-lab-status { letter-spacing: 0.4px; }
+.ezp-lab-status b { color: var(--a1); font-weight: 600; }
+.ezp-lab-status .err { color: #ff6b6b; }
+
+.ezp-lab-links a {
+  color: var(--a1);
+  text-decoration: none;
+  letter-spacing: 0.8px;
+}
+
+.ezp-lab-links a:hover { text-shadow: var(--glow-a1); }
+
+/* ---------- 对比 ---------- */
+.ezp-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+}
+
+.ezp-compare-col {
+  padding: 1.5rem 1.6rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.ezp-compare-col.new {
+  border-color: var(--line2);
+  background: linear-gradient(155deg, var(--panel2), var(--panel3));
+  box-shadow: 0 0 34px var(--line);
+}
+
+.ezp-compare-col h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  color: var(--title);
+  margin-bottom: 0.7rem;
+  letter-spacing: 0.5px;
+}
+
+.ezp-compare-col.old h3 { color: var(--dim); }
+.ezp-compare-col.new h3 i { color: var(--a1); }
+
+.ezp-compare-col ul { list-style: none; }
+
+.ezp-compare-col li {
+  display: flex;
+  gap: 0.65rem;
+  padding: 0.72rem 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--dim);
+}
+
+.ezp-compare-col li:last-child { border-bottom: 0; }
+
+.ezp-compare-col li::before {
+  content: '\00d7';
+  color: var(--a2);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ezp-compare-col.new li { color: var(--text); }
+
+.ezp-compare-col.new li::before {
+  content: '\2713';
+  color: var(--green);
+}
+
+.ezp-quote {
+  margin-top: 1.4rem;
+  padding: 0.9rem 1.3rem;
+  border-left: 3px solid var(--a1);
+  background: var(--panel3);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.ezp-quote p { color: var(--text); font-size: 0.9rem; }
+
+.ezp-quote cite {
+  display: block;
+  margin-top: 0.35rem;
+  font-style: normal;
+  font-size: 0.62rem;
+  letter-spacing: 1.2px;
+  color: var(--dim);
+}
+
+/* ---------- 特性 ---------- */
+.ezp-features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.1rem;
+}
+
+.ezp-feature {
+  position: relative;
+  padding: 1.5rem 1.45rem 1.4rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+
+.ezp-feature::after {
+  content: '';
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--line2), transparent 68%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.ezp-feature:hover {
+  transform: translateY(-5px);
+  border-color: var(--line2);
+  box-shadow: 0 0 30px var(--line);
+}
+
+.ezp-feature-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 1rem;
+  border: 1px solid var(--line2);
+  border-radius: var(--btn-radius);
+  background: var(--panel3);
+  color: var(--a1);
+  font-size: 1rem;
+  box-shadow: inset 0 0 14px var(--line);
+}
+
+.ezp-feature h3 {
+  font-size: 0.98rem;
+  color: var(--title);
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.3px;
+}
+
+.ezp-feature p {
+  color: var(--dim);
+  font-size: 0.8rem;
+  line-height: 1.85;
+}
+
+/* ---------- 管线 ---------- */
+.ezp-flow {
+  position: relative;
+  height: 2px;
+  margin-bottom: 2.1rem;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.ezp-flow::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -32%;
+  width: 32%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--a1), var(--a2), transparent);
+  animation: ezp-flow 3.6s linear infinite;
+}
+
+@keyframes ezp-flow {
+  to { left: 100%; }
+}
+
+.ezp-pipeline {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.9rem;
+}
+
+.ezp-pipe-step {
+  padding-top: 0.9rem;
+  border-top: 2px solid var(--line2);
+}
+
+.ezp-pipe-step .n {
+  display: block;
+  font-size: 0.58rem;
+  letter-spacing: 1.6px;
+  color: var(--a2);
+  margin-bottom: 0.55rem;
+}
+
+.ezp-pipe-step h3 {
+  font-size: 0.95rem;
+  color: var(--title);
+  margin-bottom: 0.45rem;
+}
+
+.ezp-pipe-step p {
+  font-size: 0.76rem;
+  line-height: 1.8;
+  color: var(--dim);
+}
+
+.ezp-pipe-note {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 2rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--panel3);
+  color: var(--dim);
+  font-size: 0.76rem;
+  line-height: 1.7;
+}
+
+.ezp-pipe-note i { color: var(--a3); }
+
+/* ---------- 语言 ---------- */
+.ezp-langs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.ezp-lang {
+  padding: 1.25rem 1.3rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: var(--radius);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.ezp-lang:hover {
+  border-color: var(--line2);
+  box-shadow: 0 0 24px var(--line);
+}
+
+.ezp-lang h3 {
+  font-size: 0.92rem;
+  color: var(--title);
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin-bottom: 0.4rem;
+}
+
+.ezp-lang h3 span {
+  color: var(--a2);
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+}
+
+.ezp-lang p {
+  color: var(--dim);
+  font-size: 0.76rem;
+  line-height: 1.7;
+}
+
+.ezp-lang code {
+  display: block;
+  margin-top: 0.75rem;
+  padding: 0.62rem 0.7rem;
+  background: var(--ezp-code);
+  border-left: 2px solid var(--a1);
+  color: #cfe1f2;
+  font-family: var(--font);
+  font-size: 0.68rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.ezp-lang-cta {
+  border-style: dashed;
+  border-color: var(--line2);
+  background: var(--panel3);
+}
+
+.ezp-lang-cta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+  color: var(--a1);
+  font-size: 0.74rem;
+  letter-spacing: 1px;
+  text-decoration: none;
+}
+
+.ezp-lang-cta a:hover { text-shadow: var(--glow-a1); }
+
+/* ---------- 画廊 ---------- */
+.ezp-gallery {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.ezp-figure {
+  display: block;
+  margin: 0;
+  padding: 9px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-decoration: none;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+
+.ezp-figure:hover {
+  transform: translateY(-5px);
+  border-color: var(--a1);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35), 0 0 20px var(--line);
+}
+
+.ezp-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+}
+
+.ezp-figure figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.35rem 0.25rem;
+  color: #33485e;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.ezp-figure figcaption b { font-weight: 600; }
+.ezp-figure figcaption span { color: #8095aa; font-size: 0.58rem; letter-spacing: 1px; }
+
+/* ---------- 快速开始 ---------- */
+.ezp-start {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 2.6rem;
+  align-items: center;
+}
+
+.ezp-steps {
+  list-style: none;
+  counter-reset: ezp-step;
+}
+
+.ezp-step {
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.ezp-step:last-child { border-bottom: 0; }
+
+.ezp-step .i {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line2);
+  border-radius: 50%;
+  color: var(--a1);
+  font-size: 0.66rem;
+}
+
+.ezp-step b {
+  display: block;
+  color: var(--title);
+  font-size: 0.85rem;
+  margin-bottom: 0.2rem;
+}
+
+.ezp-step p {
+  color: var(--dim);
+  font-size: 0.76rem;
+  line-height: 1.75;
+}
+
+.ezp-step kbd {
+  font-family: var(--font);
+  font-size: 0.7em;
+  border: 1px solid var(--line2);
+  border-radius: 3px;
+  padding: 0.05em 0.32em;
+  color: var(--text);
+}
+
+.ezp-oss-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line);
+  color: var(--dim);
+  font-size: 0.75rem;
+  line-height: 1.8;
+}
+
+.ezp-oss-note i {
+  margin-top: 0.35rem;
+  color: var(--a1);
+}
+
+.ezp-oss-note a {
+  color: var(--a1);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--line2);
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.ezp-oss-note a:hover {
+  color: var(--a2);
+  border-bottom-color: var(--a2);
+}
+
+.ezp-term {
+  background: var(--ezp-code);
+  border: 1px solid var(--line2);
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4), 0 0 30px var(--line);
+  overflow: hidden;
+}
+
+.ezp-term-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.9rem;
+  background: rgba(255, 255, 255, 0.035);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ezp-term-title {
+  margin-left: 0.5rem;
+  color: #7e96ad;
+  font-size: 0.6rem;
+  letter-spacing: 1px;
+}
+
+.ezp-term pre {
+  margin: 0;
+  padding: 1.1rem 1.2rem 1.3rem;
+  color: #cfe1f2;
+  font-size: 0.74rem;
+  line-height: 1.85;
+  overflow-x: auto;
+}
+
+.ezp-term .prompt { color: var(--green); }
+.ezp-term .comment { color: #5c7e9c; }
+
+/* ---------- CTA / Footer ---------- */
+.ezp-cta {
+  position: relative;
+  z-index: 1;
+  max-width: none;
+  margin: 0;
+  padding: 4.2rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(115deg, var(--panel3), transparent 62%);
+}
+
+.ezp-cta-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.ezp-cta h2 {
+  color: var(--title);
+  font-size: clamp(1.45rem, 3vw, 2.15rem);
+  line-height: 1.3;
+  letter-spacing: -0.4px;
+  margin-top: 0.55rem;
+  text-shadow: var(--title-glow);
+}
+
+.ezp-cta-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+
+.ezp-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.ezp-footer a {
+  color: var(--a1);
+  text-decoration: none;
+}
+
+.ezp-footer a:hover { text-decoration: underline; }
+
+/* ---------- 滚动入场 ---------- */
+.ezp-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.ezp-reveal.is-in { opacity: 1; transform: none; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1120px) {
+  .ezp-hero-grid { gap: 2.2rem; }
+  .ezp-nav-links a { padding: 0.35rem 0.6rem; font-size: 0.72rem; }
+}
+
+@media (max-width: 1000px) {
+  .ezp-hero { padding-top: 7.2rem; }
+  .ezp-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 3.4rem;
+    min-height: 0;
+    padding-bottom: 3rem;
+  }
+  .ezp-hero-copy { max-width: 660px; }
+  .ezp-hero-stage { width: min(620px, 100%); margin: 0 auto; }
+  .ezp-paper { transform: none; }
+  .ezp-features { grid-template-columns: repeat(2, 1fr); }
+  .ezp-gallery { grid-template-columns: repeat(2, 1fr); }
+  .ezp-start { grid-template-columns: 1fr; gap: 2rem; }
+  .ezp-pipeline { grid-template-columns: repeat(3, 1fr); row-gap: 1.4rem; }
+}
+
+@media (max-width: 900px) {
+  .ezp-lab-body { grid-template-columns: 1fr; }
+  .ezp-lab-code { border-right: 0; border-bottom: 1px solid var(--line); }
+  .ezp-lab-code pre { min-height: 260px; }
+  .ezp-compare { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .ezp-home-link { display: none; }
+  .ezp-nav .ezp-brand-word em { display: none; }
+  .ezp-nav .ezp-brand img { width: 30px; height: 30px; }
+  .ezp-nav-links { border-top-color: var(--line); }
+  .ezp-section { padding: 4rem 0; }
+  .ezp-hero { padding-top: 6.4rem; }
+  .ezp-headline { font-size: clamp(2.1rem, 9vw, 3rem); }
+  .ezp-stats { grid-template-columns: repeat(2, 1fr); gap: 1rem 0.6rem; }
+  .ezp-stage-badge { top: -14px; right: 4px; }
+  .ezp-code-strip { font-size: 0.66rem; }
+  .ezp-lab-tabs { grid-template-columns: repeat(2, 1fr); }
+  .ezp-tab { border-bottom: 1px solid var(--line); }
+  .ezp-tab:nth-child(2n) { border-right: 0; }
+  .ezp-tab:nth-child(n + 3) { border-bottom: 0; }
+  .ezp-lab-body { min-height: 0; }
+  .ezp-lab-canvas { min-height: 260px; }
+  .ezp-lab-foot { flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+  .ezp-pipeline { grid-template-columns: repeat(2, 1fr); }
+  .ezp-cta-inner { align-items: flex-start; }
+}
+
+@media (max-width: 560px) {
+  .ezp-shell { width: calc(100% - 1.8rem); }
+  .ezp-hero-actions .btn { flex: 1 1 100%; justify-content: center; }
+  .ezp-features { grid-template-columns: 1fr; }
+  .ezp-gallery { grid-template-columns: 1fr; }
+  .ezp-pipeline { grid-template-columns: 1fr; }
+  .ezp-pipe-step { padding-top: 0.7rem; }
+  .ezp-paper-foot { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  .ezp-cta-actions .btn { flex: 1 1 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ezp-reveal { opacity: 1; transform: none; transition: none; }
+  .ezp-marquee-track,
+  .ezp-badge-dot,
+  .ezp-flow::after { animation: none; }
+  .ezp-paper { transition: none; }
+}

@@ -1,0 +1,15 @@
+// 例一：直角三角形与旋转（SPEC §14.1）
+right_triangle ABC(A): AB=4, AC=3, AB horizontal
+
+D = mid(B, C)
+E = foot(A->BC)
+F = bisect(A) meet BC
+
+mark right_angle at A
+mark equal BD, DC
+mark angle ∠B
+
+style AC: #1233FF, width 2
+style ABC: fill rgba(18,51,255,0.06)
+
+rotate ABC by 10° about A

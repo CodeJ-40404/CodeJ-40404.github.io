@@ -35,7 +35,7 @@ int main() {
 下面这个霓虹小卡片就是直接写在 Markdown 里的原生 HTML：
 
 <div style="border:1px solid #00f0ff; box-shadow:0 0 18px rgba(0,240,255,.4); padding:1rem 1.4rem; margin:1.2em 0; font-family:Consolas,monospace;">
-  <strong style="color:#ff2a6d;">[SYSTEM]</strong> 这是一段嵌入式 HTML —— Markdown 原样放行，样式随你定义。
+  <strong style="color:#ff2a6d;">[SYSTEM]</strong> Hello world!
 </div>
 
 ## 如何发布新文章

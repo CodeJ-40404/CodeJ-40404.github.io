@@ -3,30 +3,40 @@
     "slug": "Dijkstra",
     "title": "笔记：Dijkstra",
     "date": "2026-11-21",
-    "tag": "ALGO"
+    "tag": "ALGO",
+    "read": 6,
+    "excerpt": "从咖啡馆里的 20 分钟，到 O(E + V log V) 的最短路：Dijkstra 的贪心直觉、优先队列实现，以及负权、溢出、过期数据四个必踩的坑。"
   },
   {
     "slug": "p17853-solution",
     "title": "个人题解-P17853 [LBA-OI R6 A] Su通ki信yu题ri",
     "date": "2026-11-21",
-    "tag": "ALGO"
+    "tag": "ALGO",
+    "read": 4,
+    "excerpt": "洛谷 P17853 个人题解：把「删去一个数后能否被算出来」化简成排名判定，最后落到一行 O(m) 的构造。"
   },
   {
     "slug": "hello-world",
     "title": "你好，世界：博客系统上线",
     "date": "2026-09-19",
-    "tag": "META"
+    "tag": "META",
+    "read": 3,
+    "excerpt": "博客系统正式上线：Markdown、KaTeX 数学公式、代码高亮与嵌入式 HTML，一个纯静态、无后端的赛博角落。"
   },
   {
     "slug": "chemical-world-devlog-0",
     "title": "Chemical-World 开发日志 #0：从零开始的化工厂",
     "date": "2026-08-30",
-    "tag": "DEVLOG"
+    "tag": "DEVLOG",
+    "read": 5,
+    "excerpt": "Chemical-World 开发日志第 0 篇：化学、工业与生存如何互相咬合，以及元素表、反应解析器和第一条产线的规划。"
   },
   {
     "slug": "lazycpp-intro",
     "title": "lazycpp：如何用一个头文件偷懒到底",
     "date": "2026-07-12",
-    "tag": "CPP"
+    "tag": "CPP",
+    "read": 3,
+    "excerpt": "一个 header-only 的 C++ 懒人头文件：零配置、不侵入、编译期优先，让样板代码少一点，再少一点。"
   }
 ]

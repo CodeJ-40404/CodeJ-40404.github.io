@@ -1,0 +1,20 @@
+// 例四：全等三角形 · 手拉手模型
+// 等边 △ABC 与等边 △ADE 共顶点 A，∠BAD = ∠CAE
+// 结论：△ABD ≌ △ACE，BD = CE，∠BPC = 60°
+equilateral_triangle ABC: AB=3
+equilateral_triangle ADE: AD=3, ∠DAB=42°, ∠CAE=42°
+
+segment BD
+segment CE
+
+mark equal BD, CE
+mark equal ∠BAD, ∠CAE
+
+P = meet(line BD, line CE)
+mark angle ∠BPC, 60°
+
+style ABC: fill rgba(25,113,194,0.07)
+style ADE: fill rgba(240,140,0,0.07)
+style BD: red
+style CE: blue
+label P "交点 P"

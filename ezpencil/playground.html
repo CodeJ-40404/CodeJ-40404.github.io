@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EZPencil 在线编辑台 — 左侧写 .ezp 源码，右侧实时渲染 SVG，内置语言手册与 25 项自检。">
+  <title>编辑台 // EZPencil</title>
+  <script>
+    try {
+      var t = localStorage.getItem('codej-theme') || 'cyber';
+      if (['modern', 'star', 'cyber', 'glass', 'pixel'].indexOf(t) < 0) t = 'cyber';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../style.css?v=7">
+  <link rel="stylesheet" href="ezpencil.css?v=2">
+  <link rel="stylesheet" href="playground.css?v=1">
+  <script src="../easter-eggs.js" defer></script>
+  <script src="../app.js?v=7" defer></script>
+  <script type="module" src="playground.js?v=1"></script>
+</head>
+<body class="ezp-page pg-page">
+  <canvas id="trail"></canvas>
+  <div class="ezp-bg" aria-hidden="true">
+    <div class="ezp-grid"></div>
+    <div class="ezp-blob ezp-blob-1"></div>
+    <div class="ezp-blob ezp-blob-2"></div>
+  </div>
+
+  <header class="nav ezp-nav">
+    <a class="ezp-brand" href="index.html" aria-label="EZPencil 首页">
+      <img src="assets/logo.svg" alt="" width="36" height="36">
+      <span class="ezp-brand-word">EZPencil<em>// WORKBENCH</em></span>
+    </a>
+    <nav class="nav-links ezp-nav-links" aria-label="页面导航">
+      <a href="index.html">官网</a>
+      <a href="#editor">编辑器</a>
+      <a href="#selftest">自检</a>
+      <a href="#manual">说明书</a>
+    </nav>
+    <a class="ezp-home-link" href="../index.html"><i class="fas fa-arrow-left"></i> CODEJ</a>
+    <button id="theme-toggle" class="theme-btn" type="button" aria-label="切换主题"></button>
+    <button id="nav-toggle" class="nav-toggle" type="button" aria-label="展开菜单" aria-expanded="false"><i class="fas fa-bars"></i></button>
+  </header>
+
+  <main class="pg-main">
+    <section class="pg-head">
+      <div class="ezp-kicker">// EZPENCIL_WORKBENCH</div>
+      <h1>在线编辑台</h1>
+      <p>左侧写 <code>.ezp</code>，右侧出图。编译器、约束求解器与 SVG 渲染器全部跑在浏览器里，没有后端，也没有第三方依赖。</p>
+      <div class="pg-badges">
+        <span><i class="fas fa-circle-check"></i> SPEC v0.1.0</span>
+        <span><i class="fas fa-bolt"></i> LM 求解</span>
+        <span><i class="fas fa-code"></i> 原生 ES Module</span>
+        <span><i class="fas fa-box-open"></i> 零依赖</span>
+        <span><i class="fab fa-github"></i> GPL-2.0 开源</span>
+      </div>
+    </section>
+
+    <div class="pg-workbench" id="editor">
+      <section class="pg-panel pg-editor">
+        <div class="pg-bar">
+          <span class="pg-bar-title"><i class="fas fa-file-code"></i> source.ezp</span>
+          <div class="pg-samples">
+            <button type="button" data-sample="basic">例一</button>
+            <button type="button" data-sample="exam">例二</button>
+            <button type="button" data-sample="circle">例三</button>
+            <button type="button" data-sample="handshake">例四</button>
+          </div>
+        </div>
+        <textarea id="src" spellcheck="false" aria-label="EZP 源码"></textarea>
+        <div class="pg-status" id="status">就绪</div>
+        <div class="pg-errors" id="errors" hidden></div>
+        <div class="pg-actions">
+          <button class="pg-btn pg-btn-primary" id="renderBtn" type="button">
+            <i class="fas fa-play"></i> 渲染 <kbd>Ctrl + Enter</kbd>
+          </button>
+          <button class="pg-btn" id="copyBtn" type="button"><i class="fas fa-copy"></i> 复制源码</button>
+          <button class="pg-btn" id="downloadBtn" type="button"><i class="fas fa-download"></i> 下载 SVG</button>
+        </div>
+      </section>
+
+      <section class="pg-panel pg-preview-panel">
+        <div class="pg-bar">
+          <span class="pg-bar-title"><i class="fas fa-vector-square"></i> render.svg</span>
+          <span class="pg-preview-meta" id="preview-meta">默认 view: fit · 数学坐标 y 向上</span>
+        </div>
+        <div class="pg-canvas" id="preview"></div>
+      </section>
+    </div>
+
+    <section class="pg-panel pg-tests" id="selftest">
+      <div class="pg-bar">
+        <span class="pg-bar-title"><i class="fas fa-vial"></i> 自检套件 / 25 项</span>
+        <span class="pg-tests-actions">
+          <span class="pg-hint">覆盖词法、语法、语义、求解、变换、标注、渲染与错误码</span>
+          <button class="pg-btn pg-btn-primary" id="testBtn" type="button"><i class="fas fa-play"></i> 运行自检</button>
+        </span>
+      </div>
+      <div class="pg-summary" id="summary">未运行</div>
+      <ul class="pg-test-list" id="testList"></ul>
+    </section>
+
+    <section class="pg-panel pg-manual" id="manual">
+      <div class="pg-bar">
+        <span class="pg-bar-title"><i class="fas fa-book-open"></i> 语言说明书</span>
+        <span class="pg-hint">EZP v0.1 语法速查 · 依据 SPEC v0.1.0</span>
+      </div>
+      <details open>
+        <summary>展开 / 收起</summary>
+        <div class="pg-doc">
+          <div>
+            <h3>1 基本写法</h3>
+            <p>一行一条语句，<code>;</code> 亦可分隔；<code>//</code> 行注释、<code>/* */</code> 块注释；行尾 <code>\</code> 续行。名字必须先定义，禁止前向引用。</p>
+
+            <h3>2 构造（建立图形与隐含性质）</h3>
+            <table>
+              <tr><td>triangle ABC: AB=6, ∠A=60°</td><td>三角形</td></tr>
+              <tr><td>right_triangle ABC(A): AB=4, AC=3</td><td>括号内为直角顶点</td></tr>
+              <tr><td>equilateral_triangle ABC: AB=3</td><td>等边三角形</td></tr>
+              <tr><td>isosceles_triangle ABC(A): AB=AC=5</td><td>括号内为顶角顶点</td></tr>
+              <tr><td>square ABCD: AB=4</td><td>rectangle / parallelogram / rhombus 同理</td></tr>
+              <tr><td>trapezoid ABCD(AB): AB=8, CD=4</td><td>括号内为平行边</td></tr>
+              <tr><td>circle Γ(O): r=3</td><td>也可 circle Γ(O, A) 表示过 A</td></tr>
+              <tr><td>point P on Γ</td><td>自由点；可约束在圆/线上</td></tr>
+              <tr><td>segment AD</td><td>显式画线，另有 line / ray</td></tr>
+            </table>
+            <p>顶点名若已作为点存在则复用，可写共顶点图形（如手拉手模型）。</p>
+
+            <h3>3 派生（D = 表达式）</h3>
+            <table>
+              <tr><td>D = mid(B, C)</td><td>中点，亦可 mid(BC)</td></tr>
+              <tr><td>E = foot(A-&gt;BC)</td><td>垂足，允许落在延长线</td></tr>
+              <tr><td>F = bisect(A) meet BC</td><td>角平分线交边；射线的有界性生效</td></tr>
+              <tr><td>l = perp_bisector(BC)</td><td>中垂线</td></tr>
+              <tr><td>t = tangent_at(A, Γ)</td><td>过圆上一点的切线</td></tr>
+              <tr><td>O = circumcenter(ABC)</td><td>另有 incenter / orthocenter / centroid</td></tr>
+              <tr><td>Q = ratio(A, B, 0.3)</td><td>分点 AQ:QB = 3:7</td></tr>
+            </table>
+
+            <h3>4 独立约束（X）</h3>
+            <p>AB=4　AB=CD　AB=AC=5　∠A=60°　AB parallel CD<br>
+              AB perpendicular CD　AB horizontal　P on Γ</p>
+          </div>
+
+          <div>
+            <h3>5 标注（M）</h3>
+            <table>
+              <tr><td>mark right_angle at A</td><td>直角；可加 between OA, AC</td></tr>
+              <tr><td>mark equal BD, DC</td><td>等长刻度；等角自动单/双弧</td></tr>
+              <tr><td>mark angle ∠A, 60°</td><td>角度弧，数值可省</td></tr>
+              <tr><td>mark length AB, "4"</td><td>边长文字</td></tr>
+              <tr><td>mark midpoint of AB</td><td>中点小斜杠</td></tr>
+              <tr><td>label O "外心 O"</td><td>改标签文本；label O at right</td></tr>
+            </table>
+
+            <h3>6 样式（S）</h3>
+            <p>style AC: #1233FF, width 2<br>
+              style ABC: fill rgba(18,51,255,0.06)<br>
+              style ω: gray, dash dashed</p>
+            <p>属性：<code>color</code> <code>width</code> <code>dash</code> <code>opacity</code>
+              <code>fill</code> <code>hidden</code> <code>point_size</code>；裸颜色等价于 color。</p>
+
+            <h3>7 变换（T）</h3>
+            <p>rotate ABC by 10° about A　（顺时针加 clock_w）<br>
+              reflect ABC across l　translate ABC by (2,1)<br>
+              scale ABC by 2 about A<br>
+              末尾加 <code>into A′B′C′</code> 生成副本，原图保留。</p>
+
+            <h3>8 视图（V）</h3>
+            <p>view: fit　（默认自动适配）<br>
+              view: window x -1..5, y -1..4<br>
+              view: scale 40　view: grid off　view: axes off</p>
+
+            <h3>9 操作</h3>
+            <p><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 渲染当前源码；上方按钮切换四个内置预设；右侧自检逐项覆盖词法、语法、求解、标注、渲染与确定性。</p>
+
+            <h3>10 错误码速查</h3>
+            <p>E2001 语法　E2101 缺参数　E3002 重名　E3003 未定义<br>
+              E3101 类型不符　E3201 顶点歧义　E4101 约束矛盾<br>
+              E4201 无交点/超界　E4301 几何退化　W7001 约束不足</p>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <span class="hl">EZPENCIL v0.1.0</span> // WORKBENCH · ZERO DEPENDENCIES //
+    <a href="index.html">返回官网</a> // <a href="../index.html">CODEJ-40404</a> //
+    <a href="https://github.com/CodeJ-40404/EZPencil" target="_blank" rel="noopener noreferrer">GITHUB</a> //
+    <a href="https://github.com/CodeJ-40404/EZPencil?tab=GPL-2.0-1-ov-file" target="_blank" rel="noopener noreferrer">GPL-2.0</a>
+  </footer>
+</body>
+</html>

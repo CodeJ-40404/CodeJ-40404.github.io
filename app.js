@@ -318,6 +318,7 @@
       var tagEl = document.getElementById('post-tag');
       tagEl.textContent = meta.tag || 'POST';
       tagEl.className = 'post-tag ' + tagClass(meta.tag);
+      tagEl.href = 'blog.html?tag=' + encodeURIComponent(meta.tag || 'POST');
       contentEl.innerHTML = window.marked ? marked.parse(md) : md;
       document.title = (meta.title || slug) + ' // CodeJ-40404';
       if (window.hljs) {
@@ -337,7 +338,7 @@
     }).catch(function () {
       contentEl.innerHTML =
         '<p>ERROR 404: 文章未找到。</p>' +
-        '<p><a href="index.html#blog">&lt;&lt; 返回博客列表</a></p>';
+        '<p><a href="blog.html">&lt;&lt; 返回博客归档</a></p>';
     });
   }
 

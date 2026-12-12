@@ -1,0 +1,20 @@
+// 例二：高考风格综合图（SPEC §14.2）
+triangle ABC: AB=6, AC=5, ∠A=60°
+
+D = foot(A->BC)
+M = mid(BC)
+O = circumcenter(ABC)
+H = orthocenter(ABC)
+G = centroid(ABC)
+circle ω(O, A)
+
+segment AD
+segment OH
+
+mark right_angle at D between AD, BC
+mark equal BM, MC
+mark angle ∠A, 60°
+
+style AD: dash dashed
+style ω: gray, dash dashed
+label O "外心 O"

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="EZPencil 透明版">
+  <title>EZPencil 透明版</title>
+  <desc>去掉深色底板的版本，笔画自足，用于浅色背景、印刷与 favicon。</desc>
+
+  <g transform="translate(256 256) scale(1.2) translate(-256 -260)">
+    <!-- 圆 -->
+    <circle cx="256" cy="260" r="168" fill="none" stroke="#1971c2" stroke-width="11" stroke-linecap="round"/>
+
+    <!-- 铅笔 -->
+    <polygon points="343,197 217.1,322.9 193.1,298.9 319,173" fill="#ff922b" stroke="#ff922b" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="343,197 374.8,141.2 319,173" fill="#ffc078" stroke="#ffc078" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="374.8,141.2 367.4,156.4 359.6,148.6" fill="#12263a"/>
+  </g>
+</svg>

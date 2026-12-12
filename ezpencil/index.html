@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EZPencil — 语义级平面几何绘图 DSL。用一句话，画一张几何图。纯前端、零依赖、确定性 SVG。">
+  <title>EZPencil // GEOMETRY DSL</title>
+  <script>
+    try {
+      var t = localStorage.getItem('codej-theme') || 'cyber';
+      if (['modern', 'star', 'cyber', 'glass', 'pixel'].indexOf(t) < 0) t = 'cyber';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="../style.css?v=7">
+  <link rel="stylesheet" href="ezpencil.css?v=2">
+  <script src="../easter-eggs.js" defer></script>
+  <script src="../app.js?v=7" defer></script>
+  <script type="module" src="landing.js?v=1"></script>
+</head>
+<body class="ezp-page">
+  <canvas id="trail"></canvas>
+  <div class="ezp-bg" aria-hidden="true">
+    <div class="ezp-grid"></div>
+    <div class="ezp-blob ezp-blob-1"></div>
+    <div class="ezp-blob ezp-blob-2"></div>
+  </div>
+
+  <header class="nav ezp-nav">
+    <a class="ezp-brand" href="index.html" aria-label="EZPencil 首页">
+      <img src="assets/logo.svg" alt="" width="36" height="36">
+      <span class="ezp-brand-word">EZPencil<em>// GEOMETRY DSL</em></span>
+    </a>
+    <nav class="nav-links ezp-nav-links" aria-label="页面导航">
+      <a href="#showcase">SHOWCASE</a>
+      <a href="#why">WHY</a>
+      <a href="#features">FEATURES</a>
+      <a href="#pipeline">PIPELINE</a>
+      <a href="#language">LANGUAGE</a>
+      <a href="#start">START</a>
+    </nav>
+    <a class="ezp-home-link" href="../index.html"><i class="fas fa-arrow-left"></i> CODEJ</a>
+    <button id="theme-toggle" class="theme-btn" type="button" aria-label="切换主题"></button>
+    <button id="nav-toggle" class="nav-toggle" type="button" aria-label="展开菜单" aria-expanded="false"><i class="fas fa-bars"></i></button>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="ezp-hero" id="top">
+      <div class="ezp-shell ezp-hero-grid">
+        <div class="ezp-hero-copy">
+          <div class="ezp-badge"><span class="ezp-badge-dot"></span> SPEC v0.1.0 · L1 静态 · 零依赖</div>
+          <h1 class="ezp-headline">用一句话，<br><span class="ezp-grad">画一张几何图。</span></h1>
+          <p class="ezp-sub">
+            EZPencil（<code>.ezp</code>）是一门描述平面几何作图的声明式语言。
+            你写“图形满足什么关系”，求解器还原坐标，渲染器输出一张静态 SVG。
+          </p>
+          <div class="ezp-hero-actions">
+            <a class="btn btn-primary ezp-btn-lg" href="playground.html"><i class="fas fa-terminal"></i> 在线试用</a>
+            <a class="btn btn-ghost ezp-btn-lg" href="#showcase"><i class="fas fa-play"></i> 看它怎么画</a>
+            <a class="btn btn-ghost ezp-btn-lg" href="https://github.com/CodeJ-40404/EZPencil" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub</a>
+          </div>
+          <div class="ezp-hero-tags">
+            <span>声明式约束</span>
+            <span>LM 求解器</span>
+            <span>确定性 SVG</span>
+            <span>纯前端</span>
+          </div>
+          <div class="ezp-stats">
+            <div class="ezp-stat"><b data-count="25">25</b><span>SELF-CHECK</span></div>
+            <div class="ezp-stat"><b data-count="4">4</b><span>EXAMPLES</span></div>
+            <div class="ezp-stat"><b data-count="7">7</b><span>STATEMENT TYPES</span></div>
+            <div class="ezp-stat"><b data-count="0">0</b><span>DEPENDENCIES</span></div>
+          </div>
+        </div>
+
+        <div class="ezp-hero-stage">
+          <div class="ezp-stage-badge"><span>25 / 25</span> SELF-CHECK PASS</div>
+          <div class="ezp-paper">
+            <div class="ezp-paper-head">
+              <span class="ezp-dots"><i></i><i></i><i></i></span>
+              <span class="ezp-file" id="hero-file">examples/basic.ezp</span>
+              <span class="ezp-live"><b></b> RENDERED</span>
+            </div>
+            <div class="ezp-paper-body" id="hero-canvas" aria-live="polite"></div>
+            <div class="ezp-paper-foot">
+              <span id="hero-stat">compiling ...</span>
+              <span class="ezp-foot-brand">EZPENCIL / SVG</span>
+            </div>
+          </div>
+          <pre class="ezp-code-strip"><code id="hero-code"></code></pre>
+        </div>
+      </div>
+
+      <div class="ezp-marquee" aria-hidden="true">
+        <div class="ezp-marquee-track">
+          <span>SOURCE</span><b>→</b><span>CONSTRAINTS</span><b>→</b><span>SOLVER</span><b>→</b><span>SVG</span><b>·</b>
+          <span>DECLARATIVE</span><b>·</b><span>DETERMINISTIC</span><b>·</b><span>ZERO DEPENDENCY</span><b>·</b>
+          <span>SOURCE</span><b>→</b><span>CONSTRAINTS</span><b>→</b><span>SOLVER</span><b>→</b><span>SVG</span><b>·</b>
+          <span>DECLARATIVE</span><b>·</b><span>DETERMINISTIC</span><b>·</b><span>ZERO DEPENDENCY</span><b>·</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE SHOWCASE -->
+    <section class="ezp-section" id="showcase">
+      <div class="ezp-shell">
+        <header class="ezp-sec-head">
+          <div class="ezp-kicker">// LIVE_RENDER</div>
+          <h2>写下的每一行，都会变成一个对象</h2>
+          <p>切换示例：左侧是 <code>.ezp</code> 源码，右侧由仓库内的真实编译器、约束求解器与 SVG 渲染器现场生成——不是截图，也不是预制图。</p>
+        </header>
+
+        <div class="ezp-lab">
+          <div class="ezp-lab-tabs" role="tablist" aria-label="示例切换">
+            <button class="ezp-tab is-active" type="button" role="tab" aria-selected="true" data-sample="basic">
+              <b>例一 · 直角三角形</b><span>旋转 / 中点 / 垂足</span>
+            </button>
+            <button class="ezp-tab" type="button" role="tab" aria-selected="false" data-sample="exam">
+              <b>例二 · 综合图</b><span>外心 / 垂心 / 重心</span>
+            </button>
+            <button class="ezp-tab" type="button" role="tab" aria-selected="false" data-sample="circle">
+              <b>例三 · 圆与切线</b><span>圆上点 / 切线</span>
+            </button>
+            <button class="ezp-tab" type="button" role="tab" aria-selected="false" data-sample="handshake">
+              <b>例四 · 手拉手</b><span>共顶点全等三角形</span>
+            </button>
+          </div>
+          <div class="ezp-lab-body">
+            <div class="ezp-lab-code">
+              <div class="ezp-pane-head">
+                <span>SOURCE / <b id="lab-file">basic.ezp</b></span>
+                <button class="ezp-mini-btn" type="button" data-copy="#lab-code">COPY</button>
+              </div>
+              <pre><code id="lab-code"></code></pre>
+            </div>
+            <div class="ezp-lab-preview">
+              <div class="ezp-pane-head ezp-pane-light">
+                <span>SVG OUTPUT</span>
+                <span class="ezp-render-dot"><i></i> DETERMINISTIC</span>
+              </div>
+              <div class="ezp-lab-canvas" id="lab-canvas"></div>
+            </div>
+          </div>
+          <div class="ezp-lab-foot">
+            <span class="ezp-lab-status" id="lab-status">waiting ...</span>
+            <div class="ezp-lab-links">
+              <a href="playground.html?sample=basic" id="lab-open">在编辑台打开 <i class="fas fa-arrow-right"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY -->
+    <section class="ezp-section ezp-section-alt" id="why">
+      <div class="ezp-shell">
+        <header class="ezp-sec-head">
+          <div class="ezp-kicker">// PARADIGM_SHIFT</div>
+          <h2>不是另一支画笔，是另一套坐标系</h2>
+          <p>传统工具让你描述“怎么画”；EZPencil 让你描述“它是什么”。坐标、朝向、标注位置，全部由约束系统还原。</p>
+        </header>
+        <div class="ezp-compare">
+          <div class="ezp-compare-col old">
+            <h3><i class="fas fa-pen-nib"></i> 传统绘图工具</h3>
+            <ul>
+              <li>手动摆点、对齐、量角，重复劳动</li>
+              <li>改一个边长，全图跟着错位</li>
+              <li>图形是二进制像素，进不了版本库 diff</li>
+              <li>大模型很难稳定产出可编辑的图形</li>
+            </ul>
+          </div>
+          <div class="ezp-compare-col new">
+            <h3><i class="fas fa-compass-drafting"></i> EZPencil</h3>
+            <ul>
+              <li>声明约束，坐标交给求解器</li>
+              <li>改一行，下游对象自动跟随</li>
+              <li>纯文本 <code>.ezp</code>，可审阅、可复用、可生成</li>
+              <li>关键字全 ASCII，语义明确，无隐藏状态</li>
+            </ul>
+          </div>
+        </div>
+        <blockquote class="ezp-quote">
+          <p>同一份源码在任意实现、任意时刻产出同一张图。</p>
+          <cite>SPEC §7.3 · 确定性是硬要求</cite>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="ezp-section" id="features">
+      <div class="ezp-shell">
+        <header class="ezp-sec-head">
+          <div class="ezp-kicker">// CORE_FEATURES</div>
+          <h2>一套为“关系”设计的语言</h2>
+          <p>从词法到渲染，每一层都为几何语义服务；没有隐式状态，也没有“差不多”的兜底。</p>
+        </header>
+        <div class="ezp-features">
+          <article class="ezp-feature">
+            <div class="ezp-feature-icon"><i class="fas fa-shapes"></i></div>
+            <h3>声明式构造</h3>
+            <p><code>right_triangle ABC(A): AB=4, AC=3</code> 一句话建立图形与隐含性质。顶点名若已存在则复用，可以写共顶点图形。</p>
+          </article>
+          <article class="ezp-feature">
+            <div class="ezp-feature-icon"><i class="fas fa-diagram-project"></i></div>
+            <h3>只有一张依赖图</h3>
+            <p><code>D = mid(B, C)</code> 是节点，不是快照。旋转、平移、缩放之后，中点、垂足、交点全部自动跟随。</p>
+          </article>
+          <article class="ezp-feature">
+            <div class="ezp-feature-icon"><i class="fas fa-calculator"></i></div>
+            <h3>数值约束求解</h3>
+            <p>Levenberg–Marquardt + 数值雅可比 + 数值秩。自由度不足时按规范朝向锚定，而不是随机摆放。</p>
+          </article>
+          <article class="ezp-feature">
+            <div class="ezp-feature-icon"><i class="fas fa-vector-square"></i></div>
+            <h3>确定性 SVG</h3>
+            <p>渲染是纯函数：source → svg。同一输入在任何实现、任何时刻得到同一张图，方便 diff 与回归测试。</p>
+          </article>
+          <article class="ezp-feature">
+            <div class="ezp-feature-icon"><i class="fas fa-triangle-exclamation"></i></div>
+            <h3>错误是正式输出</h3>
+            <p>诊断码带行号、列号，多条错误一次性报完。出现 <code>error</code> 就不出图——不提供“尽力渲染”。</p>
+          </article>
+          <article class="ezp-feature">
+            <div class="ezp-feature-icon"><i class="fas fa-box-open"></i></div>
+            <h3>零依赖，可离线</h3>
+            <p>原生 ES Module，没有构建步骤、没有第三方包。一个静态文件服务器就能完整运行编译器、渲染器与自检。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIPELINE -->
+    <section class="ezp-section ezp-section-alt" id="pipeline">
+      <div class="ezp-shell">
+        <header class="ezp-sec-head">
+          <div class="ezp-kicker">// COMPILER_PIPELINE</div>
+          <h2>从文本到图形，五步</h2>
+          <p>没有隐藏的中间状态。每一步都可以单独测试，错误也会精确停在发生的那一层。</p>
+        </header>
+        <div class="ezp-flow" aria-hidden="true"></div>
+        <div class="ezp-pipeline">
+          <div class="ezp-pipe-step">
+            <span class="n">01 / LEX</span>
+            <h3>词法</h3>
+            <p>注释、角度、数字、标识符，逐字符扫描。</p>
+          </div>
+          <div class="ezp-pipe-step">
+            <span class="n">02 / PARSE</span>
+            <h3>语法</h3>
+            <p>按附录 A 的 EBNF 归约七类语句。</p>
+          </div>
+          <div class="ezp-pipe-step">
+            <span class="n">03 / MODEL</span>
+            <h3>语义模型</h3>
+            <p>符号表、构造器、依赖 DAG 与约束。</p>
+          </div>
+          <div class="ezp-pipe-step">
+            <span class="n">04 / SOLVE</span>
+            <h3>求解</h3>
+            <p>LM 迭代还原坐标，残差收敛到 1e-8。</p>
+          </div>
+          <div class="ezp-pipe-step">
+            <span class="n">05 / RENDER</span>
+            <h3>渲染</h3>
+            <p>视图、样式、标注，输出静态 SVG。</p>
+          </div>
+        </div>
+        <div class="ezp-pipe-note">
+          <i class="fas fa-circle-exclamation"></i>
+          <span>任何阶段失败都会带着错误码、行号、列号返回；编译器不会猜测你的意图。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- LANGUAGE -->
+    <section class="ezp-section" id="language">
+      <div class="ezp-shell">
+        <header class="ezp-sec-head">
+          <div class="ezp-kicker">// LANGUAGE_REFERENCE</div>
+          <h2>七类语句，覆盖作图全流程</h2>
+          <p>构造、派生、标注、样式、变换、视图、独立约束。七类之外没有隐藏语法。</p>
+        </header>
+        <div class="ezp-langs">
+          <article class="ezp-lang">
+            <h3><span>C</span>构造</h3>
+            <p>声明新对象及其约束。</p>
+            <code>right_triangle ABC(A): AB=4, AC=3, AB horizontal</code>
+          </article>
+          <article class="ezp-lang">
+            <h3><span>D</span>派生</h3>
+            <p>由已有对象定义新对象。</p>
+            <code>D = mid(B, C)</code>
+          </article>
+          <article class="ezp-lang">
+            <h3><span>M</span>标注</h3>
+            <p>添加卷面记号：直角、等长、等角。</p>
+            <code>mark right_angle at A</code>
+          </article>
+          <article class="ezp-lang">
+            <h3><span>S</span>样式</h3>
+            <p>颜色、线宽、虚线、填充。</p>
+            <code>style AC: #1233FF, width 2</code>
+          </article>
+          <article class="ezp-lang">
+            <h3><span>T</span>变换</h3>
+            <p>原地变换，或生成副本。</p>
+            <code>rotate ABC by 10° about A</code>
+          </article>
+          <article class="ezp-lang">
+            <h3><span>V</span>视图</h3>
+            <p>画布范围、比例、网格与坐标轴。</p>
+            <code>view: window x -1..5, y -1..4</code>
+          </article>
+          <article class="ezp-lang">
+            <h3><span>X</span>约束</h3>
+            <p>对已有对象追加关系。</p>
+            <code>AB perpendicular CD</code>
+          </article>
+          <article class="ezp-lang ezp-lang-cta">
+            <h3><span>→</span>完整速查</h3>
+            <p>编辑台内置说明书，覆盖构造器、派生算子与错误码。</p>
+            <a href="playground.html#manual">打开语言手册 <i class="fas fa-arrow-right"></i></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="ezp-section ezp-section-alt" id="gallery">
+      <div class="ezp-shell">
+        <header class="ezp-sec-head">
+          <div class="ezp-kicker">// RENDER_GALLERY</div>
+          <h2>四张图，来自四段源码</h2>
+          <p>下面每一张都由本仓库的渲染器生成；点击可以带着同一份源码进入编辑台。</p>
+        </header>
+        <div class="ezp-gallery">
+          <a class="ezp-figure" href="playground.html?sample=basic">
+            <img src="docs/assets/basic.svg" alt="直角三角形与旋转示例" loading="lazy">
+            <figcaption><b>例一 · 直角三角形与旋转</b><span>basic.ezp</span></figcaption>
+          </a>
+          <a class="ezp-figure" href="playground.html?sample=exam">
+            <img src="docs/assets/exam.svg" alt="高考风格综合图示例" loading="lazy">
+            <figcaption><b>例二 · 高考风格综合图</b><span>exam.ezp</span></figcaption>
+          </a>
+          <a class="ezp-figure" href="playground.html?sample=circle">
+            <img src="docs/assets/circle.svg" alt="圆与切线示例" loading="lazy">
+            <figcaption><b>例三 · 圆与切线</b><span>circle.ezp</span></figcaption>
+          </a>
+          <a class="ezp-figure" href="playground.html?sample=handshake">
+            <img src="docs/assets/handshake.svg" alt="手拉手模型示例" loading="lazy">
+            <figcaption><b>例四 · 手拉手模型</b><span>handshake.ezp</span></figcaption>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK START -->
+    <section class="ezp-section" id="start">
+      <div class="ezp-shell ezp-start">
+        <div>
+          <header class="ezp-sec-head ezp-sec-head-tight">
+            <div class="ezp-kicker">// QUICK_START</div>
+            <h2>一分钟跑起来</h2>
+            <p>只需要 Python 3（或任何静态文件服务器）。不需要 Node，不需要构建，没有第三方依赖。</p>
+          </header>
+          <ol class="ezp-steps">
+            <li class="ezp-step">
+              <span class="i">1</span>
+              <div><b>起一个静态服务器</b><p>在仓库根目录运行 <code>python -m http.server 8765</code>。</p></div>
+            </li>
+            <li class="ezp-step">
+              <span class="i">2</span>
+              <div><b>打开编辑台</b><p>左侧写 <code>.ezp</code>，右侧出图；页内附带完整说明书。</p></div>
+            </li>
+            <li class="ezp-step">
+              <span class="i">3</span>
+              <div><b>快捷键渲染</b><p><kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>Enter</kbd> 渲染，25 项自检随时可跑。</p></div>
+            </li>
+          </ol>
+          <p class="ezp-oss-note">
+            <i class="fas fa-code-branch"></i>
+            <span>开源项目 · GPL-2.0 · 源码托管于
+              <a href="https://github.com/CodeJ-40404/EZPencil" target="_blank" rel="noopener noreferrer">github.com/CodeJ-40404/EZPencil</a>
+            </span>
+          </p>
+        </div>
+        <div class="ezp-term">
+          <div class="ezp-term-bar">
+            <span class="t-dot red"></span>
+            <span class="t-dot yellow"></span>
+            <span class="t-dot green"></span>
+            <span class="ezp-term-title">ezpencil — bash</span>
+          </div>
+          <pre><span class="comment"># 在仓库根目录</span>
+<span class="prompt">$</span> python -m http.server 8765 --bind 127.0.0.1
+Serving HTTP on 127.0.0.1 port 8765 ...
+
+<span class="comment"># 打开编辑台</span>
+<span class="prompt">$</span> open http://127.0.0.1:8765/ezpencil/playground.html
+
+<span class="comment"># 源码是原生 ES Module，必须通过 http:// 访问</span>
+<span class="comment"># 直接双击 file:// 会被浏览器拦住</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="ezp-cta">
+      <div class="ezp-shell ezp-cta-inner">
+        <div>
+          <div class="ezp-kicker">// READY_TO_DRAW</div>
+          <h2>下一张图，从一行源码开始。</h2>
+        </div>
+        <div class="ezp-cta-actions">
+          <a class="btn btn-primary ezp-btn-lg" href="playground.html"><i class="fas fa-pen-ruler"></i> 打开在线编辑台</a>
+          <a class="btn btn-ghost ezp-btn-lg" href="#language"><i class="fas fa-book-open"></i> 语言速查</a>
+          <a class="btn btn-ghost ezp-btn-lg" href="https://github.com/CodeJ-40404/EZPencil" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> 查看源码</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ezp-footer">
+    <span class="hl">EZPENCIL v0.1.0</span> // SPEC v0.1.0 · L1 静态 // BUILT BY
+    <a href="../index.html">CODEJ-40404</a> // ZERO DEPENDENCIES //
+    <a href="https://github.com/CodeJ-40404/EZPencil" target="_blank" rel="noopener noreferrer">GITHUB</a> //
+    <a href="https://github.com/CodeJ-40404/EZPencil?tab=GPL-2.0-1-ov-file" target="_blank" rel="noopener noreferrer">GPL-2.0</a>
+  </footer>
+</body>
+</html>

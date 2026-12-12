@@ -2,7 +2,7 @@ name: Update GitHub Stats
 
 on:
   schedule:
-    - cron: '0 0 * * *' # 每日 UTC 00:00（北京时间 08:00）
+    - cron: '0 0 * * *' # UTC+0 00:00
   workflow_dispatch:
   push:
     branches: [main]

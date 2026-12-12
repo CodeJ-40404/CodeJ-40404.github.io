@@ -1,0 +1,11 @@
+// 例三：圆与切线（SPEC §14.3）
+circle Γ(O): r=3
+point A on Γ
+t = tangent_at(A, Γ)
+point B on Γ: ∠AOB=120°
+
+segment OA
+mark right_angle at A between OA, t
+mark angle ∠AOB, 120°
+style Γ: gray
+style t: blue

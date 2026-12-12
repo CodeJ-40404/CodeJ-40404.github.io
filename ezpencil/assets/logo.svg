@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="EZPencil">
+  <title>EZPencil</title>
+  <desc>一个圆，和一支抵住圆周的铅笔：圆是几何对象，铅笔是刚画完它的那支笔。</desc>
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b3a57"/>
+      <stop offset="1" stop-color="#0d2336"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8ac7ff"/>
+      <stop offset="1" stop-color="#4dabf7"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#plate)"/>
+
+  <!-- 圆：被构造出来的对象 -->
+  <circle cx="256" cy="260" r="168" fill="none" stroke="url(#ring)" stroke-width="11" stroke-opacity="0.9"/>
+
+  <!-- 铅笔：斜插在圆内，笔尖正好落在圆周上 -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="343,197 217.1,322.9 193.1,298.9 319,173" fill="#ff922b"/>
+    <polygon points="343,197 374.8,141.2 319,173" fill="#ffc078"/>
+    <polygon points="374.8,141.2 367.4,156.4 359.6,148.6" fill="#13293f"/>
+  </g>
+</svg>

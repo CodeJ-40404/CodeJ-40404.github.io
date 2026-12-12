@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CODEJ-40404 的博客归档：算法笔记、开发日志、C++ 工具与项目复盘。">
+  <title>BLOG_ARCHIVE // CodeJ-40404</title>
+  <script>
+    try {
+      var t = localStorage.getItem('codej-theme') || 'cyber';
+      if (['modern', 'star', 'cyber', 'glass', 'pixel'].indexOf(t) < 0) t = 'cyber';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="blog.css?v=1">
+  <script src="easter-eggs.js" defer></script>
+  <script src="app.js?v=7" defer></script>
+  <script src="blog.js?v=1" defer></script>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <canvas id="stars"></canvas>
+  <canvas id="trail"></canvas>
+
+  <header class="nav">
+    <a class="logo" href="index.html#home">CODEJ<span class="slash">://</span>40404</a>
+    <nav class="nav-links">
+      <a href="index.html#home">HOME</a>
+      <a href="index.html#about">ABOUT</a>
+      <a href="index.html#repos">REPOS</a>
+      <a href="blog.html" class="active">BLOG</a>
+      <a href="quiz.html">QUIZ</a>
+      <a href="games.html">GAMES</a>
+      <a href="wall.html">WALL</a>
+      <a href="index.html#projects">PROJECTS</a>
+    </nav>
+    <button id="nav-toggle" class="nav-toggle" type="button" aria-label="展开菜单" aria-expanded="false"><i class="fas fa-bars"></i></button>
+    <button id="theme-toggle" class="theme-btn" type="button" aria-label="切换主题"></button>
+    <div class="sys-status"><span class="dot"></span>ARCHIVE ONLINE</div>
+  </header>
+
+  <main class="blog-main">
+    <section class="blog-hero">
+      <div class="blog-hero-inner">
+        <div class="blog-hero-copy">
+          <div class="blog-crumb">// INDEX &gt;&gt; BLOG_ARCHIVE &gt;&gt; <span>ALL_POSTS</span></div>
+          <h1 class="blog-title">写给未来的<span class="pink">笔记</span></h1>
+          <p class="blog-sub">
+            算法、开发日志、C++ 工具与项目复盘。把踩过的坑留在文本里，
+            让下一次少走一点弯路。
+          </p>
+          <div class="blog-stats">
+            <div class="blog-stat"><b id="stat-posts">--</b><span>POSTS</span></div>
+            <div class="blog-stat"><b id="stat-tags">--</b><span>TAGS</span></div>
+            <div class="blog-stat"><b id="stat-latest">----</b><span>LATEST</span></div>
+          </div>
+        </div>
+
+        <div class="blog-hero-art" aria-hidden="true">
+          <div class="blog-term">
+            <div class="blog-term-bar">
+              <span class="t-dot red"></span><span class="t-dot yellow"></span><span class="t-dot green"></span>
+              <span class="blog-term-title">codej@40404:~/posts</span>
+            </div>
+            <pre><span class="prompt">$</span> ls -1 ./posts
+<span class="file">Dijkstra.md</span>
+<span class="file">p17853-solution.md</span>
+<span class="file">hello-world.md</span>
+<span class="file">chemical-world-devlog-0.md</span>
+<span class="file">lazycpp-intro.md</span>
+<span class="prompt">$</span> <span class="cursor">▊</span></pre>
+          </div>
+          <div class="blog-art-tag">// WRITE · CUT · REBUILD</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="blog-body">
+      <div class="blog-toolbar">
+        <label class="blog-search" for="blog-search">
+          <i class="fas fa-magnifying-glass"></i>
+          <input id="blog-search" type="search" placeholder="搜索标题、摘要或标签 ..." autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <div class="blog-tags" id="blog-tags" role="group" aria-label="标签筛选">
+          <button class="blog-chip is-active" type="button" data-tag="ALL">ALL</button>
+        </div>
+      </div>
+
+      <div class="blog-layout">
+        <div class="blog-list-wrap">
+          <div class="blog-result-line">
+            <span id="result-count">LOADING ...</span>
+            <span class="blog-sort">SORT_BY <b>DATE ↓</b></span>
+          </div>
+          <div class="blog-list" id="blog-list">
+            <div class="blog-loading"><span class="blink">▊</span> MOUNTING ARCHIVE ...</div>
+          </div>
+        </div>
+
+        <aside class="blog-side">
+          <div class="side-card">
+            <div class="side-kicker">// ABOUT_ARCHIVE</div>
+            <p>这里存放长期维护的笔记。文章以 Markdown 撰写，公式、代码高亮与交互组件都直接跑在静态页面里。</p>
+            <div class="side-meta"><span>FORMAT</span><b>MARKDOWN + KATEX</b></div>
+            <div class="side-meta"><span>MODE</span><b>STATIC / NO BACKEND</b></div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-kicker">// TAGS</div>
+            <div class="side-tag-list" id="side-tags"></div>
+          </div>
+
+          <a class="side-project" href="ezpencil/index.html">
+            <span class="side-kicker">// FEATURED_PROJECT</span>
+            <b>EZPencil</b>
+            <p>用一句话，画一张几何图。声明式几何 DSL，浏览器内实时求解与渲染。</p>
+            <span class="side-project-cta">进入项目官网 <i class="fas fa-arrow-right"></i></span>
+          </a>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="hl">© 2026 CodeJ-40404</span> // BUILT WITH <span class="flicker-word">NEON</span> &amp; CODE // ALL SYSTEMS NOMINAL
+    <span class="footer-fun"><a class="bored-link" href="centipede.html">感到无聊？戳我 <i class="fas fa-bug"></i></a></span>
+  </footer>
+</body>
+</html>
