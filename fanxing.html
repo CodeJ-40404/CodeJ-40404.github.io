@@ -48,7 +48,28 @@
     font-size: .82rem;
     color: var(--dim);
     line-height: 1.9;
-    margin-bottom: 1.8rem;
+    margin-bottom: 1.2rem;
+  }
+  .ban-reason {
+    margin: 0 auto 1.8rem;
+    padding: .9rem 1.1rem;
+    text-align: left;
+    border: 1px dashed var(--line2);
+    border-radius: 10px;
+    background: var(--panel2);
+  }
+  .ban-reason-label {
+    display: block;
+    margin-bottom: .35rem;
+    font-size: .7rem;
+    letter-spacing: 2px;
+    color: var(--dim);
+  }
+  #ban-note {
+    font-size: .9rem;
+    line-height: 1.7;
+    color: var(--text);
+    word-break: break-word;
   }
   .ban-link {
     display: inline-block;
@@ -75,8 +96,34 @@
       <h1>恭喜你被禁止发言了！</h1>
       <p class="ban-main">想恢复只能看运气了。</p>
       <p class="ban-sub">该网络已被限制使用评论、犇墙与回复功能。</p>
+      <div class="ban-reason">
+        <span class="ban-reason-label">// 封禁原因</span>
+        <p id="ban-note">管理员未填写原因。</p>
+      </div>
       <a class="ban-link" href="index.html">回主页</a>
     </div>
   </main>
+
+  <script>
+    // 读取该 IP 的封禁备注；接口不可用或备注为空时保留默认文案
+    (function () {
+      var KEY = 'sb_publishable_3amXrW3GqBUB677QUX5kFQ_JckiFWHn';
+      var el = document.getElementById('ban-note');
+      fetch('https://mycivwimtxuimoinldbs.supabase.co/rest/v1/rpc/ip_ban_note', {
+        method: 'POST',
+        headers: {
+          'apikey': KEY,
+          'Authorization': 'Bearer ' + KEY,
+          'Content-Type': 'application/json'
+        },
+        body: '{}'
+      }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (note) {
+          if (note && typeof note === 'object' && typeof note.note === 'string') note = note.note;
+          if (typeof note === 'string' && note.trim()) el.textContent = note.trim();
+        })
+        .catch(function () {});
+    })();
+  </script>
 </body>
 </html>
